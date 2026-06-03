@@ -98,13 +98,13 @@ export default function CtaSection() {
                         {/* Top Right - 3 Cards */}
                         <div className="hidden lg:flex gap-6 z-10 pr-[2%] pt-0">
                             <div className="bg-black w-[240px] h-[160px] flex-shrink-0 rotate-[4deg] hover:rotate-0 transition-transform p-0">
-                                <img src="home/cta/placeholder-project-1.png" alt="Project" className="w-full h-full object-cover bg-white" />
+                                <img src="home-IMG/cta/placeholder-project-1.png" alt="Project" className="w-full h-full object-cover bg-white" />
                             </div>
                             <div className="bg-black w-[240px] h-[160px] flex-shrink-0 rotate-[-6deg] hover:rotate-0 transition-transform p-0 mt-4">
-                                <img src="home/cta/placeholder-project-2.png" alt="Project" className="w-full h-full object-cover bg-white" />
+                                <img src="home-IMG/cta/placeholder-project-2.png" alt="Project" className="w-full h-full object-cover bg-white" />
                             </div>
                             <div className="bg-black w-[240px] h-[160px] flex-shrink-0 rotate-[8deg] hover:rotate-0 transition-transform p-0 -mt-2">
-                                <img src="home/cta/placeholder-project-3.png" alt="Project" className="w-full h-full object-cover bg-white" />
+                                <img src="home-IMG/cta/placeholder-project-3.png" alt="Project" className="w-full h-full object-cover bg-white" />
                             </div>
                         </div>
                     </div>
@@ -118,14 +118,14 @@ export default function CtaSection() {
                         {/* Mid Left Card */}
                         <div className="absolute left-[2%] xl:left-[0%] top-[55%] -translate-y-1/2 z-0 hidden md:block">
                             <div className="bg-black w-[250px] h-[200px] p-0 rotate-[-10deg] hover:rotate-0 transition-transform">
-                                <img src="home/cta/placeholder-project-4.png" alt="Project" className="w-full h-full object-cover bg-white" />
+                                <img src="home-IMG/cta/placeholder-project-4.png" alt="Project" className="w-full h-full object-cover bg-white" />
                             </div>
                         </div>
 
                         {/* Mid Right Card */}
                         <div className="absolute right-[2%] xl:right-[0%] top-[40%] -translate-y-1/2 z-0 hidden md:block">
                             <div className="bg-black w-[250px] h-[200px] p-0 rotate-[5deg] hover:rotate-0 transition-transform">
-                                <img src="home/cta/placeholder-project-5.png" alt="Project" className="w-full h-full object-cover bg-white" />
+                                <img src="home-IMG/cta/placeholder-project-5.png" alt="Project" className="w-full h-full object-cover bg-white" />
                             </div>
                         </div>
 

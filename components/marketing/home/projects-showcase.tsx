@@ -52,7 +52,7 @@ export default function ProjectsSection() {
                                 style={{ clipPath: "polygon(0 0, calc(100% - 80px) 0, 100% 80px, 100% 100%, 80px 100%, 0 calc(100% - 80px))" }}
                             >
                                 {/* Replace with your actual project image */}
-                                <img src="home/projects/project-1.png" alt="Personal Portfolio" className="w-full h-full object-cover" />
+                                <img src="home-IMG/projects/project-1.png" alt="Personal Portfolio" className="w-full h-full object-cover" />
                             </div>
                             <p className="text-zinc-400 font-bold uppercase tracking-wider text-2xl mb-2">
                                 APRIL 2026
@@ -73,7 +73,7 @@ export default function ProjectsSection() {
                                 className="w-full aspect-[3/3] bg-zinc-100 mb-6 overflow-hidden transition-transform duration-500 group-hover:scale-[1.02]"
                                 style={{ clipPath: "polygon(0 0, calc(100% - 80px) 0, 100% 80px, 100% 100%, 80px 100%, 0 calc(100% - 80px))" }}
                             >
-                                <img src="home/projects/project-3.png" alt="SK Enterprise" className="w-full h-full object-cover" />
+                                <img src="home-IMG/projects/project-3.png" alt="SK Enterprise" className="w-full h-full object-cover" />
                             </div>
                             <p className="text-zinc-400 font-bold uppercase tracking-wider text-2xl mb-2">
                                 MAY 2026
@@ -112,7 +112,7 @@ export default function ProjectsSection() {
                                 // Top-Left and Bottom-Right cut
                                 style={{ clipPath: "polygon(0 0, calc(100% - 80px) 0, 100% 80px, 100% 100%, 80px 100%, 0 calc(100% - 80px))" }}
                             >
-                                <img src="home/projects/project-2.png" alt="TF Cakes" className="w-full h-full object-cover" />
+                                <img src="home-IMG/projects/project-2.png" alt="TF Cakes" className="w-full h-full object-cover" />
                             </div>
                             <p className="text-zinc-400 font-bold uppercase tracking-wider text-2xl mb-2">
                                 SEP 2025
@@ -136,7 +136,7 @@ export default function ProjectsSection() {
                                 // Top-Right and Bottom-Left cut
                                 style={{ clipPath: "polygon(0 0, calc(100% - 80px) 0, 100% 80px, 100% 100%, 80px 100%, 0 calc(100% - 80px))" }}
                             >
-                                <img src="home/projects/project-4.png" alt="Rajyotok Entertainment" className="w-full h-full object-cover" />
+                                <img src="home-IMG/projects/project-4.png" alt="Rajyotok Entertainment" className="w-full h-full object-cover" />
                             </div>
                             <p className="text-zinc-400 font-bold uppercase tracking-wider text-2xl mb-2">
                                 DEC 2025

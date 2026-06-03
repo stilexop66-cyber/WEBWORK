@@ -64,7 +64,7 @@ export default function AboutShowcase() {
                         <div className="w-full aspect-[4/5] sm:aspect-square lg:aspect-[4/5] bg-zinc-100 rounded-tl-none rounded-bl-[100px] rounded-br-none rounded-tr-[100px] sm:rounded-tr-[140px] overflow-hidden shadow-xl">
                             {/* Replace with your actual portrait image */}
                             <img
-                                src="home/proximity/founder-portrait.png"
+                                src="home-IMG/proximity/founder-portrait.png"
                                 alt="Founder Workspace"
                                 className="w-full h-full object-cover"
                             />
@@ -148,12 +148,12 @@ export default function AboutShowcase() {
 
                         {/* Collage Image 1 (Headphones / Monitor) */}
                         <div className="absolute top-[1%] left-[5%] sm:left-[10%] w-[44%] h-[80%] z-20 shadow-xl bg-zinc-200 overflow-hidden border-4 border-none">
-                            <img src="home/proximity/collage-1.png" alt="Developer at work" className="w-full h-full object-cover" />
+                            <img src="home-IMG/proximity/collage-1.png" alt="Developer at work" className="w-full h-full object-cover" />
                         </div>
 
                         {/* Collage Image 2 (Office Interior) */}
                         <div className="absolute bottom-[1%] right-[5%] sm:right-[0%] w-[45%] h-[80%] z-30 shadow-xl bg-zinc-300 overflow-hidden border-4 border-none">
-                            <img src="home/proximity/collage-2.png" alt="Office workspace" className="w-full h-full object-cover" />
+                            <img src="home-IMG/proximity/collage-2.png" alt="Office workspace" className="w-full h-full object-cover" />
                         </div>
                     </div>
 
