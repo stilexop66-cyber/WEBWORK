@@ -1,0 +1,122 @@
+"use server";
+
+import dbConnect from "@/lib/db";
+import { Message } from "@/models/Message";
+import nodemailer from "nodemailer";
+import { revalidatePath } from "next/cache";
+
+export async function submitContactForm(payload: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    service: string;
+    message: string;
+}) {
+    try {
+        await dbConnect();
+
+        // 1. Save to MongoDB Database (Admin Dashboard)
+        const newMessage = await Message.create({
+            firstName: payload.firstName,
+            lastName: payload.lastName,
+            email: payload.email,
+            phone: payload.phone,
+            service: payload.service,
+            message: payload.message,
+        });
+
+        // 2. Send Email via SMTP
+        // Note: You must configure SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS in your .env file
+        const transporter = nodemailer.createTransport({
+            host: process.env.SMTP_HOST || "smtp.gmail.com",
+            port: Number(process.env.SMTP_PORT) || 587,
+            secure: process.env.SMTP_SECURE === "true" || false, // true for 465, false for other ports
+            auth: {
+                user: process.env.SMTP_USER,
+                pass: process.env.SMTP_PASS,
+            },
+        });
+
+        const mailOptions = {
+            from: process.env.SMTP_USER, // Sender address (your SMTP user)
+            to: process.env.SMTP_TO_EMAIL || "webworksstudio986@gmail.com", // Receiver address (Company Email)
+            subject: `New Lead: ${payload.firstName} ${payload.lastName} - ${payload.service || "General Inquiry"}`,
+            text: `
+You have received a new contact form submission!
+
+Name: ${payload.firstName} ${payload.lastName}
+Email: ${payload.email}
+Phone: ${payload.phone || 'N/A'}
+Service Interested In: ${payload.service || 'N/A'}
+
+Message:
+${payload.message}
+            `,
+            html: `
+                <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #ddd; padding: 20px;">
+                    <h2 style="color: #000; border-bottom: 2px solid #ccff00; padding-bottom: 10px;">New Contact Form Submission</h2>
+                    <p><strong>Name:</strong> ${payload.firstName} ${payload.lastName}</p>
+                    <p><strong>Email:</strong> <a href="mailto:${payload.email}">${payload.email}</a></p>
+                    <p><strong>Phone:</strong> ${payload.phone || 'N/A'}</p>
+                    <p><strong>Service Interested In:</strong> ${payload.service || 'N/A'}</p>
+                    
+                    <h3 style="margin-top: 20px;">Message:</h3>
+                    <div style="background: #f9f9f9; padding: 15px; border-left: 4px solid #000;">
+                        ${payload.message.replace(/\n/g, '<br/>')}
+                    </div>
+                </div>
+            `,
+        };
+
+        // We wrap email sending in a try/catch so even if SMTP fails, the DB save still succeeds.
+        try {
+            // Only send if credentials exist
+            if (process.env.SMTP_USER && process.env.SMTP_PASS) {
+                await transporter.sendMail(mailOptions);
+            } else {
+                console.warn("SMTP Credentials missing in .env. Email skipped, but saved to DB.");
+            }
+        } catch (emailError) {
+            console.error("Failed to send SMTP email:", emailError);
+            // We don't throw here to ensure the user still sees a success message since the DB save worked
+        }
+
+        revalidatePath("/admin/messages");
+        
+        return { success: true, message: "Your message has been sent successfully!" };
+    } catch (error) {
+        console.error("Failed to submit contact form:", error);
+        return { success: false, error: "Failed to send message. Please try again later." };
+    }
+}
+
+export async function getMessages() {
+    try {
+        await dbConnect();
+        const messages = await Message.find().sort({ createdAt: -1 }).lean();
+        // Convert ObjectIds to string to pass to Client Components safely
+        return { 
+            success: true, 
+            messages: messages.map((m: any) => ({
+                ...m,
+                _id: m._id.toString()
+            }))
+        };
+    } catch (error) {
+        console.error("Failed to get messages:", error);
+        return { success: false, error: "Failed to load messages." };
+    }
+}
+
+export async function deleteMessage(id: string) {
+    try {
+        await dbConnect();
+        await Message.findByIdAndDelete(id);
+        revalidatePath("/admin/messages");
+        return { success: true };
+    } catch (error) {
+        console.error("Failed to delete message:", error);
+        return { success: false, error: "Failed to delete message." };
+    }
+}

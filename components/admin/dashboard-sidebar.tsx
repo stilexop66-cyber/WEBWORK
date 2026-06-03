@@ -16,6 +16,7 @@ export default function DashboardSidebar() {
     { name: "All Projects", path: "/admin/projects" },
     { name: "Jobs", path: "/admin/jobs" },
     { name: "Candidates", path: "/admin/candidates" },
+    { name: "Messages", path: "/admin/messages" },
     { name: "Admins", path: "/admin/admins" },
   ];
 

@@ -1,6 +1,43 @@
-import { ArrowUpRight, Phone, Mail, Clock, MapPin } from "lucide-react";
+"use client";
+
+import { useState } from "react";
+import { ArrowUpRight, Phone, Mail, Clock, MapPin, Loader2, CheckCircle2 } from "lucide-react";
+import { submitContactForm } from "@/actions/message-actions";
 
 export default function ContactForm() {
+    const [isLoading, setIsLoading] = useState(false);
+    const [successMessage, setSuccessMessage] = useState("");
+    const [errorMessage, setErrorMessage] = useState("");
+
+    const [formData, setFormData] = useState({
+        firstName: "",
+        lastName: "",
+        email: "",
+        phone: "",
+        service: "",
+        message: ""
+    });
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+        setFormData({ ...formData, [e.target.id]: e.target.value });
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setIsLoading(true);
+        setErrorMessage("");
+        setSuccessMessage("");
+
+        const res = await submitContactForm(formData);
+        
+        if (res.success) {
+            setSuccessMessage(res.message || "Message sent!");
+            setFormData({ firstName: "", lastName: "", email: "", phone: "", service: "", message: "" });
+        } else {
+            setErrorMessage(res.error || "Failed to send message");
+        }
+        setIsLoading(false);
+    };
     // Array for the bottom info cards to keep the JSX clean
     const contactInfo = [
         {
@@ -69,8 +106,24 @@ export default function ContactForm() {
                     </div>
 
                     {/* Form Inputs Container */}
-                    <div className="p-6 sm:p-10 md:p-14 lg:p-2 w-full">
-                        <form className="flex flex-col gap-8 w-full">
+                    <div className="p-6 sm:p-10 md:p-14 lg:p-2 w-full relative">
+                        {successMessage && (
+                            <div className="mb-8 p-6 bg-[#ccff00]/10 border border-[#ccff00] flex flex-col items-center justify-center text-center gap-3">
+                                <CheckCircle2 className="w-10 h-10 text-[#aacc00]" />
+                                <div>
+                                    <h3 className="font-test-national font-black text-2xl uppercase">Thank You!</h3>
+                                    <p className="font-tenor-sans text-zinc-600">{successMessage}</p>
+                                </div>
+                            </div>
+                        )}
+                        
+                        {errorMessage && (
+                            <div className="mb-8 p-4 bg-red-50 border border-red-200 text-red-600 font-tenor-sans text-center">
+                                {errorMessage}
+                            </div>
+                        )}
+
+                        <form onSubmit={handleSubmit} className={`flex flex-col gap-8 w-full ${successMessage ? 'opacity-50 pointer-events-none' : ''}`}>
 
                             {/* First Row: First & Last Name */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
@@ -81,7 +134,10 @@ export default function ContactForm() {
                                     <input
                                         type="text"
                                         id="firstName"
-                                        placeholder="abc"
+                                        required
+                                        value={formData.firstName}
+                                        onChange={handleChange}
+                                        placeholder="First Name"
                                         className="w-full border border-zinc-200 px-4 py-3 sm:py-4 font-serif text-sm focus:border-black focus:outline-none transition-colors"
                                     />
                                 </div>
@@ -92,7 +148,10 @@ export default function ContactForm() {
                                     <input
                                         type="text"
                                         id="lastName"
-                                        placeholder="abc"
+                                        required
+                                        value={formData.lastName}
+                                        onChange={handleChange}
+                                        placeholder="Last Name"
                                         className="w-full border border-zinc-200 px-4 py-3 sm:py-4 font-serif text-sm focus:border-black focus:outline-none transition-colors"
                                     />
                                 </div>
@@ -106,6 +165,9 @@ export default function ContactForm() {
                                 <input
                                     type="email"
                                     id="email"
+                                    required
+                                    value={formData.email}
+                                    onChange={handleChange}
                                     placeholder="abc@gmail.com"
                                     className="w-full border border-zinc-200 px-4 py-3 sm:py-4 font-serif text-sm focus:border-black focus:outline-none transition-colors"
                                 />
@@ -119,7 +181,9 @@ export default function ContactForm() {
                                 <input
                                     type="tel"
                                     id="phone"
-                                    placeholder="9051819976"
+                                    value={formData.phone}
+                                    onChange={handleChange}
+                                    placeholder="+91 9051819976"
                                     className="w-full border border-zinc-200 px-4 py-3 sm:py-4 font-serif text-sm focus:border-black focus:outline-none transition-colors"
                                 />
                             </div>
@@ -132,8 +196,9 @@ export default function ContactForm() {
                                 <div className="relative">
                                     <select
                                         id="service"
+                                        value={formData.service}
+                                        onChange={handleChange}
                                         className="w-full border border-zinc-200 px-4 py-3 sm:py-4 font-serif text-sm focus:border-black focus:outline-none transition-colors appearance-none bg-transparent"
-                                        defaultValue=""
                                     >
                                         <option value="" disabled className="text-zinc-400">Select a service</option>
                                         <option value="website">Website Building</option>
@@ -157,7 +222,10 @@ export default function ContactForm() {
                                 </label>
                                 <textarea
                                     id="message"
-                                    placeholder="Message"
+                                    required
+                                    value={formData.message}
+                                    onChange={handleChange}
+                                    placeholder="Tell us about your project..."
                                     rows={5}
                                     className="w-full border border-zinc-200 px-4 py-3 sm:py-4 font-serif text-sm focus:border-black focus:outline-none transition-colors resize-y"
                                 ></textarea>
@@ -166,9 +234,14 @@ export default function ContactForm() {
                             {/* Submit Button */}
                             <button
                                 type="submit"
-                                className="group bg-[#ccff00] text-black font-test-national font-black text-3xl tracking-widest uppercase px-8 py-3.5 flex items-center gap-2 hover:bg-black hover:text-[#ccff00] transition-colors shadow-sm self-start mt-2"
+                                disabled={isLoading}
+                                className="group bg-[#ccff00] text-black font-test-national font-black text-2xl sm:text-3xl tracking-widest uppercase px-8 py-3.5 flex items-center gap-3 hover:bg-black hover:text-[#ccff00] transition-colors shadow-sm self-start mt-2 disabled:opacity-70 disabled:cursor-not-allowed"
                             >
-                                SUBMIT <ArrowUpRight className="w-5 h-5 stroke-[2.5] group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                                {isLoading ? (
+                                    <>SENDING <Loader2 className="w-5 h-5 animate-spin" /></>
+                                ) : (
+                                    <>SUBMIT <ArrowUpRight className="w-5 h-5 stroke-[2.5] group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" /></>
+                                )}
                             </button>
 
                         </form>
