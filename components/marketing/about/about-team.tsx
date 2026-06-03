@@ -5,19 +5,19 @@ export default function AboutTeam() {
         {
             name: "SOHOM DAS",
             role: "FOUNDER",
-            image: "/team-sohom.jpg",
+            image: "about-IMG/ourTeam/team-sohom.png",
             socials: { instagram: "#", linkedin: "#", facebook: "#" }
         },
         {
             name: "SNEASHIS SHIT",
             role: "CO-FOUNDER",
-            image: "/team-sneashis.jpg",
+            image: "about-IMG/ourTeam/team-sneashis.png",
             socials: { instagram: "#", linkedin: "#", facebook: "#" }
         },
         {
             name: "SANDIPAN MAJUMDAR",
             role: "FULL STACK DEVELOPER",
-            image: "/team-sandipan.jpg",
+            image: "about-IMG/ourTeam/team-sandipan.png",
             socials: { instagram: "#", linkedin: "#", facebook: "#" }
         }
     ];

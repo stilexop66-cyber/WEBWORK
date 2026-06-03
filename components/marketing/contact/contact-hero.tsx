@@ -24,12 +24,12 @@ export default function ContactHero() {
             {/* ========================================================
                 2. FLOATING IMAGE (Desktop Only)
             ======================================================== */}
-            <div className="absolute top-[20%] lg:top-[25%] right-[5%] lg:right-[10%] z-20 hidden lg:block">
+            <div className="absolute top-[20%] lg:top-[25%] right-[5%] lg:right-[5%] z-20 hidden lg:block">
                 <div className="w-[250px] bg-white p-2 shadow-2xl rotate-[4deg] hover:rotate-0 transition-transform duration-500 border border-zinc-200">
                     <img
-                        src="/contact-hero-1.jpg"
+                        src="hero-images/about-hero-1.png"
                         alt="HomePage Hero Section Mockup"
-                        className="w-full h-auto object-cover"
+                        className="w-full h-50 object-cover"
                     />
                 </div>
             </div>

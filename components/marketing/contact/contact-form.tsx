@@ -62,7 +62,7 @@ export default function ContactForm() {
                     <div className="w-full  h-[200px] sm:h-[280px] md:h-[350px] bg-zinc-200 overflow-hidden">
                         {/* Replace with the actual image of the guy on the phone */}
                         <img
-                            src="/contact-form-header.jpg"
+                            src="/contact-form-header.png"
                             alt="Customer Support"
                             className="w-full h-full object-cover"
                         />

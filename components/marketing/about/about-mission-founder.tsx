@@ -58,7 +58,7 @@ export default function AboutMissionFounder() {
                         <div
                             className="relative w-full min-h-[300px] lg:min-h-[400px] bg-zinc-200 overflow-hidden shadow-lg">
                             <img
-                                src="/about-office.jpg"
+                                src="about-IMG/ourMissonFounder/about-office.png"
                                 alt="Webworks Studio Office"
                                 className="absolute inset-0 w-full h-full object-cover"
                             />
@@ -202,7 +202,7 @@ export default function AboutMissionFounder() {
                             {/* Polaroid-style wrapping */}
                             <div className="w-full h-full bg-zinc-100 overflow-hidden relative">
                                 <img
-                                    src="/founder-photo.jpg"
+                                    src="about-IMG/ourMissonFounder/founder-photo.png"
                                     alt="Founder of Webworks Studio"
                                     className="absolute inset-0 w-full h-full object-cover"
                                 />

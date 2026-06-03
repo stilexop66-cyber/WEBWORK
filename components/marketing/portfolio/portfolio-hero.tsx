@@ -20,13 +20,13 @@ export default function ServicesHero() {
             </div>
 
             {/* 2. Floating Image - Bottom Left (Desktop Only) */}
-            <div className="absolute bottom-[10%] left-[5%] lg:left-[8%] z-20 hidden lg:block">
+            <div className="absolute bottom-[10%] left-[5%] lg:left-[1%] z-20 hidden lg:block">
                 <div
                     className="w-[280px] bg-white p-2 shadow-2xl rotate-[-4deg] hover:rotate-0 transition-transform duration-500 border border-zinc-200">
                     <img
-                        src="/services-hero-1.jpg"
+                        src="hero-images/portfolio-hero.png"
                         alt="Blogs Hero Section Mockup"
-                        className="w-full h-auto object-cover"
+                        className="w-full h-50 object-cover"
                     />
                 </div>
             </div>
