@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import FileUploader from "../shared/FileUploader";
 import RichTextEditor from "../shared/RichTextEditor";
 import { createProject, updateProject, type ProjectPayload } from "../../actions/project-actions";
+import { generateProjectDetails } from "../../actions/ai-actions";
 import { Save, ArrowLeft, Loader2, Sparkles, X, Plus, Globe, Eye, EyeOff } from "lucide-react";
 
 // ─── Props ──────────────────────────────────────────────────────────────────
@@ -59,6 +60,7 @@ export default function ProjectForm({ project }: ProjectFormProps) {
   const router = useRouter();
   const isEdit = !!project;
   const [saving, setSaving] = useState(false);
+  const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
 
   // ── Core fields ──
@@ -139,6 +141,46 @@ export default function ProjectForm({ project }: ProjectFormProps) {
     setGallery((prev) => prev.filter((u) => u !== url));
   };
 
+  // ── Auto Generate AI ──
+  const handleGenerateAI = async () => {
+    if (!title.trim()) {
+      setError("Please enter a Project Title first before generating.");
+      return;
+    }
+    setError("");
+    setGenerating(true);
+    try {
+      const res = await generateProjectDetails({
+        title,
+        serviceType,
+        client,
+        industry,
+        timeline,
+        tags,
+        techStack,
+        liveUrl
+      });
+      if (!res.success) {
+        throw new Error(res.error || "Failed to generate AI content.");
+      }
+      
+      const { data } = res;
+      if (data.tagline) setTagline(data.tagline);
+      if (data.description) setDescription(data.description);
+      if (data.challenge) setChallenge(data.challenge);
+      if (data.solution) setSolution(data.solution);
+      if (data.results) setResults(data.results);
+      if (data.techStack?.length) setTechStack(data.techStack);
+      if (data.metaTitle) setMetaTitle(data.metaTitle);
+      if (data.metaDescription) setMetaDescription(data.metaDescription);
+      
+    } catch (err: any) {
+      setError(err.message || "Something went wrong generating AI content.");
+    } finally {
+      setGenerating(false);
+    }
+  };
+
   // ── Submit ──────────────────────────────────────────────────────────────
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -209,6 +251,8 @@ export default function ProjectForm({ project }: ProjectFormProps) {
           {error}
         </div>
       )}
+
+
 
       {/* ── Core Info ── */}
       <section className="bg-white/40 dark:bg-zinc-900/10 border border-zinc-200 dark:border-zinc-900 rounded-3xl p-6 space-y-5">
@@ -468,6 +512,28 @@ export default function ProjectForm({ project }: ProjectFormProps) {
           ))}
         </div>
       </section>
+
+      {/* AI Assistant Banner */}
+      <div className="bg-violet-50/50 dark:bg-violet-950/20 border border-violet-100 dark:border-violet-900/40 rounded-3xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mt-8 mb-4">
+        <div>
+          <h3 className="text-sm font-bold text-violet-900 dark:text-violet-100 flex items-center gap-2 mb-1">
+            <Sparkles className="h-4 w-4 text-violet-600 dark:text-violet-400" />
+            AI Content Generator
+          </h3>
+          <p className="text-xs text-violet-700/80 dark:text-violet-300/80">
+            Clicking generate will read the information you provided above (Title, Client, URL, Tech Stack) to automatically write a professional case study and SEO metadata below.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleGenerateAI}
+          disabled={generating || !title.trim()}
+          className="inline-flex flex-shrink-0 items-center gap-2 bg-violet-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-violet-700 transition-all shadow-sm disabled:opacity-50"
+        >
+          {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+          {generating ? "Drafting Content..." : "Auto-Generate Case Study"}
+        </button>
+      </div>
 
       {/* ── Description (Rich Text) ── */}
       <section className="space-y-2">

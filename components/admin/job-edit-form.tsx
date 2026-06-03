@@ -4,8 +4,9 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { updateJob, createJob } from "../../actions/job-actions";
+import { generateJobDetails } from "../../actions/ai-actions";
 import type { JobPayload } from "../../actions/job-actions";
-import { Plus, X, ArrowLeft, Loader2, Save } from "lucide-react";
+import { Plus, X, ArrowLeft, Loader2, Save, Sparkles } from "lucide-react";
 import RichTextEditor from "../shared/RichTextEditor";
 
 interface JobEditFormProps {
@@ -223,6 +224,7 @@ export default function JobEditForm({ job }: JobEditFormProps) {
   const router = useRouter();
   const isEdit = !!job;
   const [saving, setSaving] = useState(false);
+  const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
 
   // Form state
@@ -278,6 +280,40 @@ export default function JobEditForm({ job }: JobEditFormProps) {
     setTitle(val);
     if (!isEdit) {
       setSlug(slugify(val));
+    }
+  };
+
+  const handleGenerateAI = async () => {
+    if (!title.trim()) {
+      setError("Please enter a Job Title first before generating.");
+      return;
+    }
+    setError("");
+    setGenerating(true);
+    try {
+      const res = await generateJobDetails({
+        title,
+        department,
+        type,
+        experienceLevel,
+        location
+      });
+      if (!res.success) {
+        throw new Error(res.error || "Failed to generate AI content.");
+      }
+      
+      const { data } = res;
+      if (data.overview) setOverview(data.overview);
+      if (data.description) setDescription(data.description);
+      if (data.requirements?.length) setRequirements(data.requirements);
+      if (data.responsibilities?.length) setResponsibilities(data.responsibilities);
+      if (data.benefits?.length) setBenefits(data.benefits);
+      if (data.skills?.length) setSkills(data.skills);
+      
+    } catch (err: any) {
+      setError(err.message || "Something went wrong generating AI content.");
+    } finally {
+      setGenerating(false);
     }
   };
 
@@ -371,6 +407,8 @@ export default function JobEditForm({ job }: JobEditFormProps) {
           {error}
         </div>
       )}
+
+
 
       {/* Basic Info */}
       <div className={cardCls}>
@@ -532,6 +570,28 @@ export default function JobEditForm({ job }: JobEditFormProps) {
           checked={salaryDisclosed}
           onChange={setSalaryDisclosed}
         />
+      </div>
+
+      {/* AI Assistant Banner */}
+      <div className="bg-violet-50/50 border border-violet-100 rounded-2xl p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-4 mt-8">
+        <div>
+          <h3 className="text-sm font-bold text-violet-900 flex items-center gap-2 mb-1">
+            <Sparkles className="h-4 w-4 text-violet-600" />
+            AI Content Generator
+          </h3>
+          <p className="text-xs text-violet-700/80">
+            Clicking generate will read the information you provided above (Title, Department, Location, etc.) to automatically draft the entire job description below.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleGenerateAI}
+          disabled={generating || !title.trim()}
+          className="inline-flex flex-shrink-0 items-center gap-2 bg-violet-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-violet-700 transition-all shadow-sm disabled:opacity-50"
+        >
+          {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+          {generating ? "Drafting Content..." : "Auto-Generate Job Posting"}
+        </button>
       </div>
 
       {/* Overview & Description */}

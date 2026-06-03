@@ -49,9 +49,10 @@ export default async function CareersPositions() {
                                 </div>
 
                                 {/* Description */}
-                                <p className="font-tenor-sans text-[14px] sm:text-[17px] leading-[1.5] text-zinc-700 text-justify mb-10 sm:mb-12">
-                                    {job.overview}
-                                </p>
+                                <div
+                                    className="font-tenor-sans text-[14px] sm:text-[17px] leading-[1.5] text-zinc-700 text-justify mb-10 sm:mb-12 prose prose-zinc max-w-none"
+                                    dangerouslySetInnerHTML={{ __html: job.overview }}
+                                />
 
                                 {/* Bullets */}
                                 <div className="flex flex-col gap-4 mb-10 sm:mb-12">
