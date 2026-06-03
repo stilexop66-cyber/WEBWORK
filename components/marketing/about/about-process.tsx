@@ -42,7 +42,7 @@ export default function AboutProcess() {
                     <div className="lg:col-span-5 h-full min-h-[300px] sm:min-h-[400px] lg:min-h-[500px] bg-zinc-800 overflow-hidden relative border border-white/5">
                         {/* Replace with your actual strategy meeting image */}
                         <img
-                            src="/process-strategy.jpg"
+                            src="about-IMG/process/process-strategy.png"
                             alt="Strategy Planning Meeting"
                             className="absolute inset-0 w-full h-full object-cover"
                         />

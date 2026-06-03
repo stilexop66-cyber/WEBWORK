@@ -294,8 +294,8 @@ export default function JobEditForm({ job }: JobEditFormProps) {
       const res = await generateJobDetails({
         title,
         department,
-        type,
-        experienceLevel,
+        type: type || "",
+        experienceLevel: experienceLevel || "",
         location
       });
       if (!res.success) {
