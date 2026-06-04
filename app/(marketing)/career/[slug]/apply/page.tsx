@@ -9,8 +9,7 @@ export default async function JobApplyPage({ params }: JobApplyPageProps) {
     const { slug } = await params;
 
     return (
-        <main className="flex min-h-screen flex-col items-center justify-start w-full bg-[#fafafa]">
-            <div className="w-full h-24 bg-black"></div>
+        <main className="flex min-h-screen flex-col items-center justify-start w-full bg-[#050505]">
             <CareersHero />
             <JobApplicationForm jobSlug={slug} />
         </main>
