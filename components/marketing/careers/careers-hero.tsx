@@ -1,4 +1,6 @@
 import Link from "next/link";
+import Image from "next/image";
+import aboutHero1 from "../../../public/hero-images/about-hero-1.png";
 
 export default function CareersHero() {
     return (
@@ -25,8 +27,8 @@ export default function CareersHero() {
             ======================================================== */}
             <div className="absolute bottom-[10%] left-[5%] lg:left-[4%] z-20 hidden lg:block">
                 <div className="w-[280px] bg-white p-2 shadow-2xl rotate-[-4deg] hover:rotate-0 transition-transform duration-500 border border-zinc-200">
-                    <img
-                        src="hero-images/portfolio-hero.png"
+                    <Image
+                        src={aboutHero1}
                         alt="Project Showcase Mockup"
                         className="w-full h-50 object-cover"
                     />
