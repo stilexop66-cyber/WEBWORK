@@ -8,17 +8,15 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-// ─── Allowed MIME Types ──────────────────────────────────────────────────────
-const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml"];
+// We accept any image/* type now, but define resume types strictly
 const ALLOWED_RESUME_TYPES = [
   "application/pdf",
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document", // .docx
 ];
-const ALL_ALLOWED_TYPES = [...ALLOWED_IMAGE_TYPES, ...ALLOWED_RESUME_TYPES];
 
-// 1 MB limit
-const MAX_FILE_SIZE = 1 * 1024 * 1024;
+// 2 MB limit
+const MAX_FILE_SIZE = 2 * 1024 * 1024;
 
 export async function POST(req: NextRequest) {
   try {
@@ -33,23 +31,24 @@ export async function POST(req: NextRequest) {
     // ── Validate file size ──
     if (file.size > MAX_FILE_SIZE) {
       return NextResponse.json(
-        { error: `File is too large. Maximum allowed size is 1 MB. Your file: ${(file.size / 1024 / 1024).toFixed(2)} MB` },
+        { error: `File is too large. Maximum allowed size is 2 MB. Your file: ${(file.size / 1024 / 1024).toFixed(2)} MB` },
         { status: 400 }
       );
     }
 
     // ── Validate MIME type ──
-    if (!ALL_ALLOWED_TYPES.includes(file.type)) {
+    const isImage = file.type.startsWith("image/");
+    const isDocument = ALLOWED_RESUME_TYPES.includes(file.type);
+
+    if (!isImage && !isDocument) {
       return NextResponse.json(
-        { error: `File type "${file.type}" is not allowed. Supported: PDF, DOC, DOCX, JPG, PNG, GIF, WEBP.` },
+        { error: `File type "${file.type}" is not allowed. Supported: All Images, PDF, DOC, DOCX.` },
         { status: 400 }
       );
     }
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
-    const isDocument = ALLOWED_RESUME_TYPES.includes(file.type);
-    const isImage = ALLOWED_IMAGE_TYPES.includes(file.type);
 
     const uploadOptions: any = {
       folder: "webworks_studio_uploads",

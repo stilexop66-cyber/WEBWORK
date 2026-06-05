@@ -12,7 +12,7 @@ export default async function MessagesPage() {
             <div className="max-w-[1200px] mx-auto">
                 <div className="flex justify-between items-end mb-8">
                     <div>
-                        <h1 className="text-3xl font-black tracking-tight mb-2">Contact Messages</h1>
+                        <h1 className="text-3xl font-black tracking-wide mb-2">Contact Messages</h1>
                         <p className="text-sm text-zinc-500 font-medium">
                             Manage inquiries and leads from the contact form.
                         </p>

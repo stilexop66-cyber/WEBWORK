@@ -7,6 +7,8 @@ export const metadata = {
     description: "Have a look at our services. We help your brand stand out with logic-first engineering and meticulous design.",
 };
 
+export const revalidate = 3600; // Revalidate every hour
+
 export default function ServicesPage() {
     return (
         <main className="flex min-h-screen flex-col items-center justify-start w-full bg-[#050505]">

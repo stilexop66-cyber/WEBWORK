@@ -55,7 +55,7 @@ export default async function AdminDashboardPage() {
       {/* Welcome banner */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-white tracking-tight flex items-center gap-2">
+          <h1 className="text-3xl font-black text-white tracking-wide flex items-center gap-2">
             <Sparkles className="h-6 w-6 text-violet-500 animate-pulse" />
             Dashboard Overview
           </h1>
@@ -71,7 +71,7 @@ export default async function AdminDashboardPage() {
             className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold transition-all duration-300 cursor-pointer shadow-md"
           >
             <Plus className="h-4 w-4" />
-            New Case Case
+            New Case Study (Project)
           </Link>
           <Link
             href="/admin/jobs/new"

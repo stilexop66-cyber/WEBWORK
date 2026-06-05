@@ -20,7 +20,7 @@ export default async function EditProjectPage({ params }: EditProjectPageProps) 
     <div className="space-y-8">
       {/* Title */}
       <div className="space-y-1">
-        <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
+        <h1 className="text-2xl font-black text-white tracking-wide flex items-center gap-2">
           <FolderKanban className="h-6 w-6 text-violet-500" />
           Edit Case Study
         </h1>

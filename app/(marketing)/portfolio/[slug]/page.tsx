@@ -1,5 +1,21 @@
 import ProjectHero from "@/components/marketing/portfolio/project-hero";
 import ProjectDetails from "@/components/marketing/portfolio/project-details";
+import { getProjects } from "@/actions/project-actions";
+
+export const revalidate = 3600; // Revalidate every hour
+export const dynamicParams = true; // Allow new projects to be generated on demand
+
+export async function generateStaticParams() {
+    const response = await getProjects({ publishedOnly: true });
+    
+    if (!response.success || !response.projects) {
+        return [];
+    }
+    
+    return response.projects.map((project: any) => ({
+        slug: project.slug,
+    }));
+}
 
 interface ProjectDetailPageProps {
     params: Promise<{ slug: string }>;

@@ -93,7 +93,7 @@ export default async function AdminJobsPage() {
       {/* Head section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
+          <h1 className="text-2xl font-black text-white tracking-wide flex items-center gap-2">
             <Briefcase className="h-6 w-6 text-violet-500" />
             Manage Careers
           </h1>

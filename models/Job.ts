@@ -163,7 +163,6 @@ const JobSchema: Schema<IJob> = new Schema(
 );
 
 // ─── Indexes ────────────────────────────────────────────────────────────────
-JobSchema.index({ slug: 1 });
 JobSchema.index({ active: 1, featured: 1 });
 JobSchema.index({ createdAt: -1 });
 JobSchema.index({ type: 1, experienceLevel: 1 });

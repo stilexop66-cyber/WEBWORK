@@ -140,7 +140,6 @@ const ProjectSchema: Schema<IProject> = new Schema(
 );
 
 // ─── Indexes ────────────────────────────────────────────────────────────────
-ProjectSchema.index({ slug: 1 });
 ProjectSchema.index({ featured: 1, published: 1 });
 ProjectSchema.index({ createdAt: -1 });
 ProjectSchema.index({ tags: 1 });

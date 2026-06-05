@@ -71,7 +71,7 @@ export default async function AdminDashboardPage() {
             className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-violet-600 hover:bg-violet-750 text-white rounded-xl text-xs font-bold transition-all duration-350 cursor-pointer shadow-md"
           >
             <Plus className="h-4 w-4" />
-            New Case Case
+            New Case Study (Project)
           </Link>
           <Link
             href="/admin/jobs/new"

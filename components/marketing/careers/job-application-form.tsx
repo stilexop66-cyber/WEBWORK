@@ -12,7 +12,7 @@ interface JobApplicationFormProps {
 }
 
 // ─── File Upload Hook ────────────────────────────────────────────────────────
-function useFileUpload() {
+function useFileUpload(expectedType?: "image" | "document") {
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadedUrl, setUploadedUrl] = useState<string>("");
@@ -21,6 +21,25 @@ function useFileUpload() {
 
   const upload = useCallback(async (selectedFile: File) => {
     setError("");
+
+    // ── Frontend File Validation ──
+    if (expectedType === "image") {
+      if (!selectedFile.type.startsWith("image/")) {
+        setError(`Please select a valid image file. You selected a ${selectedFile.type || 'document'}.`);
+        return;
+      }
+    } else if (expectedType === "document") {
+      const allowedDocTypes = [
+        "application/pdf",
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ];
+      if (!allowedDocTypes.includes(selectedFile.type)) {
+        setError(`Please select a valid document (PDF, DOC, DOCX). You selected a ${selectedFile.type || 'different format'}.`);
+        return;
+      }
+    }
+
     setFile(selectedFile);
     setUploading(true);
 
@@ -33,10 +52,19 @@ function useFileUpload() {
         body: formData,
       });
 
-      const data = await res.json();
+      let data;
+      try {
+        data = await res.json();
+      } catch (parseErr) {
+        if (!res.ok) {
+          if (res.status === 413) throw new Error("File is too large. Maximum allowed size is 2 MB.");
+          throw new Error(`Upload failed with status ${res.status}`);
+        }
+        throw new Error("Invalid response from server.");
+      }
 
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || "Upload failed. Please try again.");
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || "Upload failed. Please try again.");
       }
 
       setUploadedUrl(data.url);
@@ -168,7 +196,7 @@ function FileDragDropZone({
           </p>
           <p className="font-jetbrains-mono text-[13px] text-[#888888] leading-relaxed tracking-widest uppercase">
             {formatsLabel}<br />
-            Maximum file size: 1 MB
+            Maximum file size: 2 MB
           </p>
         </div>
 
@@ -240,8 +268,8 @@ export default function JobApplicationForm({ jobSlug }: JobApplicationFormProps)
   const [clientPlan, setClientPlan] = useState("");
 
   // ── Uploads ──
-  const photoUpload = useFileUpload();
-  const resumeUpload = useFileUpload();
+  const photoUpload = useFileUpload("image");
+  const resumeUpload = useFileUpload("document");
 
   // ── Submission state ──
   const [submitting, setSubmitting] = useState(false);
@@ -390,7 +418,7 @@ export default function JobApplicationForm({ jobSlug }: JobApplicationFormProps)
                 onClear={photoUpload.clear}
                 accept="image/*"
                 label="Drag & drop your photo or click to upload"
-                formatsLabel="Supported formats: JPG, PNG, GIF"
+                formatsLabel="Supported formats: All image types"
                 icon={Camera}
               />
               <FieldError message={errors.photo} />

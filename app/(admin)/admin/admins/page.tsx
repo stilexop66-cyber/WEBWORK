@@ -69,7 +69,7 @@ export default function AdminsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-black text-white tracking-tight">Admin Management</h1>
+        <h1 className="text-3xl font-black text-white tracking-wide">Admin Management</h1>
         <p className="text-zinc-400 mt-1">Add or remove administrators who can access this dashboard.</p>
       </div>
 
@@ -80,7 +80,7 @@ export default function AdminsPage() {
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-6">
             <div className="flex items-center gap-2 text-white font-bold pb-4 border-b border-zinc-800">
               <UserPlus className="h-5 w-5 text-[#ccff00]" />
-              <h3>Add New Admin</h3>
+              <h3 className="tracking-wide">Add New Admin</h3>
             </div>
             
             <form onSubmit={handleAddAdmin} className="space-y-4">
@@ -126,7 +126,7 @@ export default function AdminsPage() {
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
             <div className="p-6 border-b border-zinc-800 flex items-center gap-2 text-white font-bold">
               <Shield className="h-5 w-5 text-[#ccff00]" />
-              <h3>Authorized Administrators</h3>
+              <h3 className="tracking-wide">Authorized Administrators</h3>
             </div>
             
             {isLoading ? (
