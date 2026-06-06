@@ -29,7 +29,7 @@ export const authOptions: NextAuthOptions = {
           throw new Error("No admin account found with that email");
         }
 
-        const superAdminEmail = process.env.ADMIN_EMAIL || process.env.SMTP_EMAIL;
+        const superAdminEmail = process.env.ADMIN_EMAIL || process.env.SMTP_USER;
         const superAdminPass = process.env.ADMIN_PASSWORD;
 
         let isPasswordMatch = false;

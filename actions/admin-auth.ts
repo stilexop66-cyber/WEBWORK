@@ -80,7 +80,7 @@ export async function deleteAdmin(id: string) {
     }
 
     // Protect Super Admin defined in environment variables
-    const superAdminEmail = process.env.ADMIN_EMAIL || process.env.SMTP_EMAIL;
+    const superAdminEmail = process.env.ADMIN_EMAIL || process.env.SMTP_USER;
     if (superAdminEmail && adminToDelete.email.toLowerCase() === superAdminEmail.toLowerCase()) {
       return { error: "Security Exception: The designated Super Admin cannot be removed." };
     }

@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
     // 1. Verify Admin Credentials
     let admin = await Admin.findOne({ email }).select("+password");
 
-    const superAdminEmail = process.env.ADMIN_EMAIL || process.env.SMTP_EMAIL;
+    const superAdminEmail = process.env.ADMIN_EMAIL || process.env.SMTP_USER;
     const superAdminPass = process.env.ADMIN_PASSWORD;
 
     // Dynamic Super Admin Check from .env
@@ -53,13 +53,13 @@ export async function POST(req: NextRequest) {
     const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
-        user: process.env.SMTP_EMAIL,
-        pass: process.env.SMTP_PASSWORD,
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
       },
     });
 
     const mailOptions = {
-      from: `"Webworks Studio Security" <${process.env.SMTP_EMAIL}>`,
+      from: `"Webworks Studio Security" <${process.env.SMTP_USER}>`,
       to: admin.email,
       subject: "Your Admin Dashboard Login Code",
       html: `

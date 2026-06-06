@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Search, CheckCircle2, Loader2, X, FileText, AlertCircle, Camera } from "lucide-react";
+import { ArrowUpRight, Search, CheckCircle2, Loader2, X, FileText, AlertCircle, Camera, Clock, Trophy } from "lucide-react";
 import { submitApplication } from "@/actions/candidate-actions";
 import { getJobBySlug } from "@/actions/job-actions";
 
@@ -10,6 +10,101 @@ import { getJobBySlug } from "@/actions/job-actions";
 interface JobApplicationFormProps {
   jobSlug: string;
 }
+
+// ─── Smart Status Banner ─────────────────────────────────────────────────────
+// Detects the TYPE of message from the server and renders the appropriate
+// visual — not every block is an "error". Shortlisted ≠ red error box.
+function SubmitStatusBanner({ message }: { message: string }) {
+  if (!message) return null;
+
+  // ── Detect message category by matching known server strings ──
+  const isInReview    = message.includes("under review") || message.includes("being reviewed");
+  const isShortlisted = message.includes("shortlisted");
+  const isInterviewed = message.includes("interview process");
+  const isOffered     = message.includes("offer has already");
+  const isAccepted    = message.includes("already accepted");
+  const isRateLimit   = message.includes("maximum of") || message.includes("apply again after");
+
+  // ── Positive / pipeline statuses → celebratory yellow/green banner ──
+  if (isShortlisted || isOffered || isAccepted) {
+    return (
+      <div className="mb-8 p-6 bg-[#ccff00] border-l-4 border-black flex items-start gap-4">
+        <Trophy className="w-6 h-6 text-black flex-shrink-0 mt-0.5" />
+        <div>
+          <p className="font-test-national font-black text-base uppercase tracking-wide text-black mb-1">
+            {isAccepted ? "Offer Accepted" : isOffered ? "Offer Extended" : "You're Shortlisted!"}
+          </p>
+          <p className="font-tenor-sans text-[15px] text-black/80 leading-relaxed">{message}</p>
+          <p className="font-tenor-sans text-[13px] text-black/60 mt-2">
+            Questions? Email us at{" "}
+            <a href="mailto:webworksstudio986@gmail.com" className="underline font-semibold">
+              webworksstudio986@gmail.com
+            </a>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // ── In-pipeline statuses → calm informational blue/neutral banner ──
+  if (isInReview || isInterviewed) {
+    return (
+      <div className="mb-8 p-6 bg-zinc-50 border border-zinc-200 border-l-4 border-l-black flex items-start gap-4">
+        <Clock className="w-6 h-6 text-black flex-shrink-0 mt-0.5" />
+        <div>
+          <p className="font-test-national font-black text-base uppercase tracking-wide text-black mb-1">
+            {isInterviewed ? "Interview In Progress" : "Application Under Review"}
+          </p>
+          <p className="font-tenor-sans text-[15px] text-zinc-700 leading-relaxed">{message}</p>
+          <p className="font-tenor-sans text-[13px] text-zinc-500 mt-2">
+            Need to reach us?{" "}
+            <a href="mailto:webworksstudio986@gmail.com" className="underline font-semibold text-black">
+              webworksstudio986@gmail.com
+            </a>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Rate limit → orange warning banner with exact reset time ──
+  if (isRateLimit) {
+    return (
+      <div className="mb-8 p-6 bg-orange-50 border border-orange-200 border-l-4 border-l-orange-500 flex items-start gap-4">
+        <Clock className="w-6 h-6 text-orange-500 flex-shrink-0 mt-0.5" />
+        <div>
+          <p className="font-test-national font-black text-base uppercase tracking-wide text-orange-700 mb-1">
+            Too Many Submissions
+          </p>
+          <p className="font-tenor-sans text-[15px] text-orange-700 leading-relaxed">{message}</p>
+          <p className="font-tenor-sans text-[13px] text-orange-500 mt-2">
+            This limit protects against spam. Your previous attempts were <strong>not counted</strong> against you.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // ── True errors → red error banner ──
+  return (
+    <div className="mb-8 p-6 bg-red-50 border border-red-200 border-l-4 border-l-red-500 flex items-start gap-4">
+      <AlertCircle className="w-6 h-6 text-red-500 flex-shrink-0 mt-0.5" />
+      <div>
+        <p className="font-test-national font-black text-base uppercase tracking-wide text-red-700 mb-1">
+          Submission Failed
+        </p>
+        <p className="font-tenor-sans text-[15px] text-red-700 leading-relaxed">{message}</p>
+        <p className="font-tenor-sans text-[13px] text-red-500 mt-2">
+          If this keeps happening, email us at{" "}
+          <a href="mailto:webworksstudio986@gmail.com" className="underline font-semibold">
+            webworksstudio986@gmail.com
+          </a>
+        </p>
+      </div>
+    </div>
+  );
+}
+
 
 // ─── File Upload Hook ────────────────────────────────────────────────────────
 function useFileUpload(expectedType?: "image" | "document") {
@@ -275,6 +370,7 @@ export default function JobApplicationForm({ jobSlug }: JobApplicationFormProps)
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const bannerRef = useRef<HTMLDivElement>(null); // auto-scroll to banner on any status message
 
   // ── Field-level errors ──
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -345,13 +441,18 @@ export default function JobApplicationForm({ jobSlug }: JobApplicationFormProps)
       });
 
       if (!result.success) {
-        throw new Error(result.error || "Failed to submit application.");
+        // Set the message and scroll to the banner — do NOT throw,
+        // so the form stays filled and the user can read the status clearly.
+        setSubmitError(result.error || "Failed to submit application.");
+        setTimeout(() => bannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+        return;
       }
 
       setSubmitted(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err: any) {
       setSubmitError(err.message || "Something went wrong. Please try again.");
+      setTimeout(() => bannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
     } finally {
       setSubmitting(false);
     }
@@ -391,13 +492,10 @@ export default function JobApplicationForm({ jobSlug }: JobApplicationFormProps)
         <h2 className="font-test-national font-black text-4xl sm:text-5xl lg:text-[56px] uppercase tracking-wide mb-10 sm:mb-14">
           CANDIDATE PROFILE
         </h2>
-
-        {submitError && (
-          <div className="mb-8 p-5 bg-red-50 border border-red-200 flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
-            <p className="font-tenor-sans text-[15px] text-red-700">{submitError}</p>
-          </div>
-        )}
+        {/* ── Smart Status Banner — auto-scrolled into view after submit ── */}
+        <div ref={bannerRef}>
+          <SubmitStatusBanner message={submitError} />
+        </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-10 w-full" noValidate>
 

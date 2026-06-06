@@ -17,22 +17,37 @@ async function checkAuth() {
   return session;
 }
 
-// ─── In-Memory Rate Limiter (per IP) ─────────────────────────────────────────
-// Allows max 3 job applications per IP per hour to prevent spam
+// ─── In-Memory Rate Limiter (per IP + email) ─────────────────────────────────
+// KEY DESIGN DECISIONS:
+// 1. Key is IP+email — shared networks (offices, colleges) don't block each other.
+// 2. Count is incremented ONLY on successful submission — failed attempts (validation
+//    errors, upload issues, network glitches) do NOT consume the user's quota.
+// 3. Max 3 SUCCESSFUL applications per IP+email per hour.
 const appRateLimitMap = new Map<string, { count: number; resetAt: number }>();
 const APP_RATE_MAX = 3;
 const APP_RATE_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 
-function isAppRateLimited(ip: string): boolean {
+function checkAppRateLimit(ip: string, email: string): { limited: boolean; resetAt?: Date } {
+  const key = `${ip}:${email.toLowerCase()}`;
   const now = Date.now();
-  const entry = appRateLimitMap.get(ip);
-  if (!entry || now > entry.resetAt) {
-    appRateLimitMap.set(ip, { count: 1, resetAt: now + APP_RATE_WINDOW_MS });
-    return false;
+  const entry = appRateLimitMap.get(key);
+  if (!entry || now > entry.resetAt) return { limited: false };
+  if (entry.count >= APP_RATE_MAX) {
+    return { limited: true, resetAt: new Date(entry.resetAt) };
   }
-  if (entry.count >= APP_RATE_MAX) return true;
-  entry.count += 1;
-  return false;
+  return { limited: false };
+}
+
+function consumeAppRateLimit(ip: string, email: string): void {
+  // Called ONLY after a successful DB save — failed attempts don't count.
+  const key = `${ip}:${email.toLowerCase()}`;
+  const now = Date.now();
+  const entry = appRateLimitMap.get(key);
+  if (!entry || now > entry.resetAt) {
+    appRateLimitMap.set(key, { count: 1, resetAt: now + APP_RATE_WINDOW_MS });
+  } else {
+    entry.count += 1;
+  }
 }
 
 
@@ -74,70 +89,103 @@ export type CandidateStatus =
  */
 export async function submitApplication(data: ApplicationPayload) {
   try {
-    // ── Rate Limiting ──
-    const headersList = await headers();
-    const ip = headersList.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-    if (isAppRateLimited(ip)) {
-      return {
-        success: false,
-        error: "Too many applications submitted. Please wait an hour before trying again.",
-      };
-    }
-
-    // ── Basic Server-Side Validation ──
-    if (!data.name?.trim()) return { success: false, error: "Name is required." };
+    // ── Step 1: Basic Server-Side Validation FIRST ──
+    // Validate before rate-check so honest mistakes don't consume quota.
+    if (!data.name?.trim())   return { success: false, error: "Name is required." };
     if (!data.email?.trim() || !/\S+@\S+\.\S+/.test(data.email)) {
       return { success: false, error: "A valid email is required." };
     }
     if (!data.resumeUrl) return { success: false, error: "Resume is required." };
 
+    // ── Step 2: Rate Limit Check (AFTER validation, BEFORE DB) ──
+    // Key = IP + email so shared networks (office/college) don't block each other.
+    // Count is consumed only on SUCCESS — failed attempts don't waste the quota.
+    const headersList = await headers();
+    const ip = headersList.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const rateCheck = checkAppRateLimit(ip, data.email);
+    if (rateCheck.limited) {
+      const resetTime = rateCheck.resetAt
+        ? rateCheck.resetAt.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })
+        : "1 hour";
+      return {
+        success: false,
+        error: `You have reached the maximum of ${APP_RATE_MAX} applications per hour from this device. You can apply again after ${resetTime}.`,
+      };
+    }
+
     await connectToDatabase();
 
-    // Verify the job is still active
+    // ── Step 3: Verify job is still active ──
     const job = await Job.findOne({ _id: data.jobId, active: true });
     if (!job) {
       return { success: false, error: "This position is no longer accepting applications." };
     }
 
-    // Check for duplicate application (same email + same job)
-    const duplicate = await Candidate.findOne({
+    // ── Step 4: Smart Duplicate Check ──
+    // CASE A: Same email already applied AND is active in pipeline → block
+    // CASE B: Same email was Rejected or Withdrawn → ALLOW re-application
+    //         (e.g. job reopened, or user wants to reapply after rejection)
+    // CASE C: Job was deactivated then reactivated (same _id) → same rules apply
+    const existing = await Candidate.findOne({
       jobId: data.jobId,
       email: data.email.toLowerCase(),
     });
-    if (duplicate) {
-      return {
-        success: false,
-        error: "You have already applied for this position. We will be in touch!",
-      };
+
+    if (existing) {
+      const canReapply = existing.status === "Rejected" || existing.status === "Withdrawn";
+
+      if (!canReapply) {
+        // Still active in pipeline — tell them clearly what's happening
+        const statusMessages: Record<string, string> = {
+          Pending:     "Your application is under review. We will contact you soon!",
+          Reviewing:   "Your application is currently being reviewed by our team.",
+          Shortlisted: "Great news — you have already been shortlisted for this role!",
+          Interviewed: "You are already in our interview process for this role.",
+          Offered:     "An offer has already been extended to you for this position.",
+          Accepted:    "You have already accepted an offer for this position.",
+        };
+        return {
+          success: false,
+          error: statusMessages[existing.status] || "You have already applied for this position.",
+        };
+      }
+
+      // Rejected or Withdrawn — allow fresh application by deleting the old one
+      // This gives admin a clean slate to review the new submission.
+      await Candidate.findByIdAndDelete(existing._id);
     }
 
-    // Store a snapshot of the job in case it gets deleted later
+    // ── Step 5: Store snapshot + save ──
     const jobSnapshot = {
       title: job.title,
-      slug: job.slug,
-      type: job.type,
+      slug:  job.slug,
+      type:  job.type,
       location: job.location,
     };
 
     const newCandidate = await Candidate.create({
       jobId: data.jobId,
       jobSnapshot,
-      name: data.name,
-      email: data.email.toLowerCase(),
-      phone: data.phone,
-      photoUrl: data.photoUrl,
-      resumeUrl: data.resumeUrl,
-      portfolioUrl: data.portfolioUrl,
-      linkedinUrl: data.linkedinUrl,
-      githubUrl: data.githubUrl,
-      coverLetter: data.coverLetter,
-      expectedSalary: data.expectedSalary,
-      noticePeriod: data.noticePeriod,
+      name:              data.name.trim(),
+      email:             data.email.toLowerCase().trim(),
+      phone:             data.phone,
+      photoUrl:          data.photoUrl,
+      resumeUrl:         data.resumeUrl,
+      portfolioUrl:      data.portfolioUrl,
+      linkedinUrl:       data.linkedinUrl,
+      githubUrl:         data.githubUrl,
+      coverLetter:       data.coverLetter,
+      expectedSalary:    data.expectedSalary,
+      noticePeriod:      data.noticePeriod,
       yearsOfExperience: data.yearsOfExperience,
-      answers: data.answers || [],
-      source: data.source || "Direct",
-      status: "Pending",
+      answers:           data.answers || [],
+      source:            data.source || "Direct",
+      ipAddress:         ip,
+      status:            "Pending",
     });
+
+    // ── Step 6: Consume rate limit slot ONLY after successful save ──
+    consumeAppRateLimit(ip, data.email);
 
     revalidatePath("/admin/candidates");
 
@@ -147,7 +195,7 @@ export async function submitApplication(data: ApplicationPayload) {
     };
   } catch (error: any) {
     console.error("submitApplication error:", error);
-    return { success: false, error: error.message || "Failed to submit your application." };
+    return { success: false, error: error.message || "Failed to submit your application. Please try again." };
   }
 }
 
