@@ -16,10 +16,10 @@ import {
   Link2,
   HelpCircle,
   Briefcase,
-  Clock,
-  DollarSign,
   Calendar,
   Tag,
+  Globe,
+  Layers,
 } from "lucide-react";
 
 export const revalidate = 0;
@@ -98,7 +98,7 @@ export default async function CandidateDetailPage({
                 {jobTitle}
               </span>
 
-              <h1 className="text-2xl font-black text-black dark:text-white tracking-tight">
+              <h1 className="text-2xl font-black text-black dark:text-white tracking-wide">
                 {c.name}
               </h1>
 
@@ -227,44 +227,72 @@ export default async function CandidateDetailPage({
             </div>
           </div>
 
-          {/* Application Details */}
+          {/* Application Details — job snapshot data that is always populated */}
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-4">
             <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-500 border-l-4 border-black dark:border-white pl-4">
               Application Details
             </h2>
             <dl className="space-y-3 text-sm">
-              {c.yearsOfExperience != null && (
-                <div className="flex items-center gap-2">
-                  <Briefcase className="h-4 w-4 text-zinc-400 flex-shrink-0" />
+              {/* Job Title */}
+              <div className="flex items-start gap-2">
+                <Briefcase className="h-4 w-4 text-zinc-400 flex-shrink-0 mt-0.5" />
+                <div>
+                  <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Applied For</dt>
+                  <dd className="text-black dark:text-white font-semibold">
+                    {c.jobSnapshot?.title || c.jobId?.title || "Deleted Job"}
+                  </dd>
+                </div>
+              </div>
+
+              {/* Job Type */}
+              {c.jobSnapshot?.type && (
+                <div className="flex items-start gap-2">
+                  <Layers className="h-4 w-4 text-zinc-400 flex-shrink-0 mt-0.5" />
                   <div>
-                    <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-                      Experience
-                    </dt>
-                    <dd className="text-black dark:text-white font-semibold">
-                      {c.yearsOfExperience} yr{c.yearsOfExperience !== 1 ? "s" : ""}
-                    </dd>
+                    <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Employment Type</dt>
+                    <dd className="text-black dark:text-white font-semibold">{c.jobSnapshot.type}</dd>
                   </div>
                 </div>
               )}
-              {c.expectedSalary && (
-                <div className="flex items-center gap-2">
-                  <DollarSign className="h-4 w-4 text-zinc-400 flex-shrink-0" />
+
+              {/* Job Location */}
+              {c.jobSnapshot?.location && (
+                <div className="flex items-start gap-2">
+                  <Globe className="h-4 w-4 text-zinc-400 flex-shrink-0 mt-0.5" />
                   <div>
-                    <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-                      Expected Salary
-                    </dt>
-                    <dd className="text-black dark:text-white font-semibold">{c.expectedSalary}</dd>
+                    <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Job Location</dt>
+                    <dd className="text-black dark:text-white font-semibold">{c.jobSnapshot.location}</dd>
                   </div>
                 </div>
               )}
-              {c.noticePeriod && (
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-zinc-400 flex-shrink-0" />
+
+              {/* Application Source */}
+              {c.source && (
+                <div className="flex items-start gap-2">
+                  <Tag className="h-4 w-4 text-zinc-400 flex-shrink-0 mt-0.5" />
                   <div>
-                    <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-                      Notice Period
-                    </dt>
-                    <dd className="text-black dark:text-white font-semibold">{c.noticePeriod}</dd>
+                    <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Application Source</dt>
+                    <dd className="text-black dark:text-white font-semibold">{c.source}</dd>
+                  </div>
+                </div>
+              )}
+
+              {/* Submitted At */}
+              <div className="flex items-start gap-2">
+                <Calendar className="h-4 w-4 text-zinc-400 flex-shrink-0 mt-0.5" />
+                <div>
+                  <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Date Applied</dt>
+                  <dd className="text-black dark:text-white font-semibold">{appliedDate}</dd>
+                </div>
+              </div>
+
+              {/* Candidate location from form */}
+              {c.location && (
+                <div className="flex items-start gap-2">
+                  <MapPin className="h-4 w-4 text-zinc-400 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Candidate Location</dt>
+                    <dd className="text-black dark:text-white font-semibold">{c.location}</dd>
                   </div>
                 </div>
               )}
