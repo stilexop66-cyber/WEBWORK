@@ -16,6 +16,9 @@ interface AdminLayoutProps {
   children: React.ReactNode;
 }
 
+// Admin routes are always dynamic — never cache the auth check
+export const dynamic = "force-dynamic";
+
 export default async function AdminLayout({ children }: AdminLayoutProps) {
   const session = await getServerSession(authOptions);
 
@@ -23,6 +26,7 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
   if (!session) {
     redirect("/login");
   }
+
 
   return (
     <div className="dark flex h-screen overflow-hidden bg-[#0a0a0a] text-zinc-100 font-sans">

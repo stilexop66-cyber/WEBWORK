@@ -125,7 +125,7 @@ export default function LoginPage() {
                   <Input
                       id="otp"
                       type="text"
-                      placeholder="123456"
+                      placeholder="XXXXXX"
                       value={otp}
                       onChange={(e) => setOtp(e.target.value)}
                       required
