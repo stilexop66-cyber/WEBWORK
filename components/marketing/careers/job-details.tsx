@@ -126,7 +126,7 @@ export default async function JobDetails({ slug }: { slug: string }) {
                                 {job.skills.map((skill: string, i: number) => (
                                     <span
                                         key={i}
-                                        className="bg-black text-white font-test-national font-black text-xs tracking-widest uppercase px-5 py-2.5"
+                                        className="bg-black text-white font-tenor-sans font-black text-xs tracking-widest uppercase px-5 py-2.5"
                                     >
                                         {skill}
                                     </span>
