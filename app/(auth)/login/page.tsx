@@ -73,7 +73,7 @@ export default function LoginPage() {
       <div className="min-h-screen flex items-center justify-center bg-black p-4">
         <Card className="w-full max-w-md bg-zinc-950 border-zinc-800 text-white shadow-2xl">
           <CardHeader className="space-y-2 text-center">
-            <CardTitle className="text-3xl font-black tracking-tighter text-[#ccff00]">
+            <CardTitle className="text-3xl font-black tracking-wide text-[#ccff00]">
               WEBWORKS STUDIO
             </CardTitle>
             <CardDescription className="text-zinc-400">
