@@ -1,7 +1,7 @@
 "use server";
 
 import { getServerSession } from "next-auth/next";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { connectToDatabase } from "../lib/db";
 import Job from "../models/Job";
 import { authOptions } from "../lib/auth";
@@ -154,6 +154,7 @@ export async function createJob(data: JobPayload) {
     revalidatePath("/career");
     revalidatePath(`/career/${slugLower}`);
     revalidatePath("/admin/jobs");
+    revalidateTag("jobs", "max"); // invalidate generateStaticParams cache
 
     return {
       success: true,
@@ -201,6 +202,7 @@ export async function updateJob(id: string, data: JobPayload) {
     revalidatePath("/career");
     revalidatePath(`/career/${slugLower}`);
     revalidatePath("/admin/jobs");
+    revalidateTag("jobs", "max"); // invalidate generateStaticParams cache
 
     return {
       success: true,
@@ -225,6 +227,7 @@ export async function toggleJobActive(id: string, active: boolean) {
 
     revalidatePath("/career");
     revalidatePath("/admin/jobs");
+    revalidateTag("jobs", "max"); // invalidate generateStaticParams cache
 
     return { success: true, job: JSON.parse(JSON.stringify(updated)) };
   } catch (error: any) {
@@ -245,6 +248,7 @@ export async function toggleJobFeatured(id: string, featured: boolean) {
 
     revalidatePath("/career");
     revalidatePath("/admin/jobs");
+    revalidateTag("jobs", "max"); // invalidate generateStaticParams cache
 
     return { success: true, job: JSON.parse(JSON.stringify(updated)) };
   } catch (error: any) {
@@ -267,6 +271,7 @@ export async function deleteJob(id: string) {
 
     revalidatePath("/career");
     revalidatePath("/admin/jobs");
+    revalidateTag("jobs", "max"); // invalidate generateStaticParams cache
 
     return { success: true, message: "Job posting deleted successfully." };
   } catch (error: any) {

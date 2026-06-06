@@ -4,7 +4,43 @@ import dbConnect from "@/lib/db";
 import { Message } from "@/models/Message";
 import nodemailer from "nodemailer";
 import { revalidatePath } from "next/cache";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/lib/auth";
+import { headers } from "next/headers";
 
+// ─── Auth Guard ──────────────────────────────────────────────────────────────
+async function checkAuth() {
+    const session = await getServerSession(authOptions);
+    if (!session) {
+        throw new Error("Unauthorized access. Admin session required.");
+    }
+    return session;
+}
+
+// ─── In-Memory Rate Limiter (per IP) ─────────────────────────────────────────
+// Allows max 5 contact form submissions per IP per 10 minutes
+const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+const RATE_LIMIT_MAX = 5;
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+
+function isRateLimited(ip: string): boolean {
+    const now = Date.now();
+    const entry = rateLimitMap.get(ip);
+
+    if (!entry || now > entry.resetAt) {
+        rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+        return false;
+    }
+
+    if (entry.count >= RATE_LIMIT_MAX) {
+        return true;
+    }
+
+    entry.count += 1;
+    return false;
+}
+
+// ─── Public: Submit Contact Form ─────────────────────────────────────────────
 export async function submitContactForm(payload: {
     firstName: string;
     lastName: string;
@@ -14,24 +50,47 @@ export async function submitContactForm(payload: {
     message: string;
 }) {
     try {
+        // ── Rate Limiting ──
+        const headersList = await headers();
+        const ip = headersList.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+        if (isRateLimited(ip)) {
+            return {
+                success: false,
+                error: "Too many requests. Please wait a few minutes before trying again.",
+            };
+        }
+
+        // ── Server-Side Validation ──
+        if (!payload.firstName?.trim() || !payload.lastName?.trim()) {
+            return { success: false, error: "First and last name are required." };
+        }
+        if (!payload.email?.trim() || !/\S+@\S+\.\S+/.test(payload.email)) {
+            return { success: false, error: "A valid email address is required." };
+        }
+        if (!payload.message?.trim() || payload.message.trim().length < 10) {
+            return { success: false, error: "Please provide a message of at least 10 characters." };
+        }
+        if (payload.message.length > 5000) {
+            return { success: false, error: "Message is too long (max 5000 characters)." };
+        }
+
         await dbConnect();
 
         // 1. Save to MongoDB Database (Admin Dashboard)
-        const newMessage = await Message.create({
-            firstName: payload.firstName,
-            lastName: payload.lastName,
-            email: payload.email,
-            phone: payload.phone,
-            service: payload.service,
-            message: payload.message,
+        await Message.create({
+            firstName: payload.firstName.trim().slice(0, 100),
+            lastName: payload.lastName.trim().slice(0, 100),
+            email: payload.email.trim().toLowerCase().slice(0, 254),
+            phone: payload.phone?.trim().slice(0, 20),
+            service: payload.service?.trim().slice(0, 100),
+            message: payload.message.trim().slice(0, 5000),
         });
 
         // 2. Send Email via SMTP
-        // Note: You must configure SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS in your .env file
         const transporter = nodemailer.createTransport({
             host: process.env.SMTP_HOST || "smtp.gmail.com",
             port: Number(process.env.SMTP_PORT) || 587,
-            secure: process.env.SMTP_SECURE === "true" || false, // true for 465, false for other ports
+            secure: process.env.SMTP_SECURE === "true" || false,
             auth: {
                 user: process.env.SMTP_USER,
                 pass: process.env.SMTP_PASS,
@@ -39,8 +98,8 @@ export async function submitContactForm(payload: {
         });
 
         const mailOptions = {
-            from: process.env.SMTP_USER, // Sender address (your SMTP user)
-            to: process.env.SMTP_TO_EMAIL || "webworksstudio986@gmail.com", // Receiver address (Company Email)
+            from: process.env.SMTP_USER,
+            to: process.env.SMTP_TO_EMAIL || "webworksstudio986@gmail.com",
             subject: `New Lead: ${payload.firstName} ${payload.lastName} - ${payload.service || "General Inquiry"}`,
             text: `
 You have received a new contact form submission!
@@ -69,9 +128,8 @@ ${payload.message}
             `,
         };
 
-        // We wrap email sending in a try/catch so even if SMTP fails, the DB save still succeeds.
+        // Wrap email in try/catch so DB save always succeeds even if SMTP fails
         try {
-            // Only send if credentials exist
             if (process.env.SMTP_USER && process.env.SMTP_PASS) {
                 await transporter.sendMail(mailOptions);
             } else {
@@ -79,11 +137,9 @@ ${payload.message}
             }
         } catch (emailError) {
             console.error("Failed to send SMTP email:", emailError);
-            // We don't throw here to ensure the user still sees a success message since the DB save worked
         }
 
         revalidatePath("/admin/messages");
-        
         return { success: true, message: "Your message has been sent successfully!" };
     } catch (error) {
         console.error("Failed to submit contact form:", error);
@@ -91,13 +147,14 @@ ${payload.message}
     }
 }
 
+// ─── Admin: Get All Messages ──────────────────────────────────────────────────
 export async function getMessages() {
     try {
+        await checkAuth(); // ✅ Auth guard
         await dbConnect();
         const messages = await Message.find().sort({ createdAt: -1 }).lean();
-        // Convert ObjectIds to string to pass to Client Components safely
-        return { 
-            success: true, 
+        return {
+            success: true,
             messages: messages.map((m: any) => ({
                 ...m,
                 _id: m._id.toString()
@@ -109,8 +166,15 @@ export async function getMessages() {
     }
 }
 
+// ─── Admin: Delete Message ────────────────────────────────────────────────────
 export async function deleteMessage(id: string) {
     try {
+        await checkAuth(); // ✅ Auth guard
+
+        if (!id || typeof id !== "string") {
+            return { success: false, error: "Invalid message ID." };
+        }
+
         await dbConnect();
         await Message.findByIdAndDelete(id);
         revalidatePath("/admin/messages");

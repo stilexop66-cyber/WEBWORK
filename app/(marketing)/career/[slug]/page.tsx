@@ -1,21 +1,36 @@
 import JobDetails from "@/components/marketing/careers/job-details";
 import CareersHero from "@/components/marketing/careers/careers-hero";
-import { getJobs } from "@/actions/job-actions";
+import { connectToDatabase } from "@/lib/db";
+import Job from "@/models/Job";
+import { unstable_cache } from "next/cache";
 
-export const revalidate = 3600; // Revalidate every hour
-export const dynamicParams = true; // Allow new jobs to be generated on demand
+// ─── Caching Strategy ────────────────────────────────────────────────────────
+// CURRENT (0–500 jobs): Pure ISR — render on first request, cache 1 hour.
+// Stale-while-revalidate means users are NEVER blocked. Scales perfectly.
+//
+// FUTURE (500+ jobs): Uncomment generateStaticParams below to pre-build
+// all pages at deploy time so even the first visitor gets an instant response.
+// NOTE: generateStaticParams only runs once at BUILD time in production —
+// the "generate-params: Xs" you saw in dev logs is a dev-mode-only artifact.
+// ─────────────────────────────────────────────────────────────────────────────
+export const revalidate = 3600;
+export const dynamicParams = true;
 
-export async function generateStaticParams() {
-    const response = await getJobs({ activeOnly: true });
-    
-    if (!response.success || !response.jobs) {
-        return [];
-    }
-    
-    return response.jobs.map((job: any) => ({
-        slug: job.slug,
-    }));
-}
+// ── Uncomment this block when you have 500+ jobs ──────────────────────────
+// const getCachedJobSlugs = unstable_cache(
+//     async () => {
+//         await connectToDatabase();
+//         const jobs = await Job.find({ active: true }, { slug: 1, _id: 0 }).lean();
+//         return jobs.map((j: any) => ({ slug: j.slug as string }));
+//     },
+//     ["job-slugs"],
+//     { revalidate: 3600, tags: ["jobs"] }
+// );
+//
+// export async function generateStaticParams() {
+//     return getCachedJobSlugs();
+// }
+// ─────────────────────────────────────────────────────────────────────────────
 
 interface JobPostingPageProps {
     params: Promise<{ slug: string }>;

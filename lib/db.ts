@@ -23,6 +23,9 @@ async function dbConnect() {
   if (!cached.promise) {
     const opts = {
       bufferCommands: false,
+      maxPoolSize: 10,                  // Max concurrent DB connections
+      serverSelectionTimeoutMS: 5000,   // Fail fast if Atlas unreachable (5s)
+      socketTimeoutMS: 45000,           // Close idle sockets after 45s
     };
 
     cached.promise = mongoose.connect(MONGODB_URI!, opts).then((mongoose) => {

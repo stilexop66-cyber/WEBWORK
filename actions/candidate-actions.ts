@@ -2,9 +2,10 @@
 
 import { getServerSession } from "next-auth/next";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { connectToDatabase } from "../lib/db";
-import Candidate from "../models/Candidate";
 import Job from "../models/Job";
+import Candidate from "../models/Candidate";
 import { authOptions } from "../lib/auth";
 
 // ─── Auth Guard ─────────────────────────────────────────────────────────────
@@ -16,7 +17,27 @@ async function checkAuth() {
   return session;
 }
 
+// ─── In-Memory Rate Limiter (per IP) ─────────────────────────────────────────
+// Allows max 3 job applications per IP per hour to prevent spam
+const appRateLimitMap = new Map<string, { count: number; resetAt: number }>();
+const APP_RATE_MAX = 3;
+const APP_RATE_WINDOW_MS = 60 * 60 * 1000; // 1 hour
+
+function isAppRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const entry = appRateLimitMap.get(ip);
+  if (!entry || now > entry.resetAt) {
+    appRateLimitMap.set(ip, { count: 1, resetAt: now + APP_RATE_WINDOW_MS });
+    return false;
+  }
+  if (entry.count >= APP_RATE_MAX) return true;
+  entry.count += 1;
+  return false;
+}
+
+
 // ─── Types ──────────────────────────────────────────────────────────────────
+
 export type ApplicationPayload = {
   jobId: string;
   name: string;
@@ -53,6 +74,23 @@ export type CandidateStatus =
  */
 export async function submitApplication(data: ApplicationPayload) {
   try {
+    // ── Rate Limiting ──
+    const headersList = await headers();
+    const ip = headersList.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    if (isAppRateLimited(ip)) {
+      return {
+        success: false,
+        error: "Too many applications submitted. Please wait an hour before trying again.",
+      };
+    }
+
+    // ── Basic Server-Side Validation ──
+    if (!data.name?.trim()) return { success: false, error: "Name is required." };
+    if (!data.email?.trim() || !/\S+@\S+\.\S+/.test(data.email)) {
+      return { success: false, error: "A valid email is required." };
+    }
+    if (!data.resumeUrl) return { success: false, error: "Resume is required." };
+
     await connectToDatabase();
 
     // Verify the job is still active

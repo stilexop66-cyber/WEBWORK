@@ -1,7 +1,7 @@
 "use server";
 
 import { getServerSession } from "next-auth/next";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { connectToDatabase } from "../lib/db";
 import Project from "../models/Project";
 import { authOptions } from "../lib/auth";
@@ -151,6 +151,7 @@ export async function createProject(data: ProjectPayload) {
     revalidatePath(`/portfolio/${slugLower}`);
     revalidatePath("/");
     revalidatePath("/admin/projects");
+    revalidateTag("projects", "max"); // invalidate generateStaticParams cache
 
     return {
       success: true,
@@ -203,6 +204,7 @@ export async function updateProject(id: string, data: ProjectPayload) {
     revalidatePath(`/portfolio/${slugLower}`);
     revalidatePath("/");
     revalidatePath("/admin/projects");
+    revalidateTag("projects", "max"); // invalidate generateStaticParams cache
 
     return {
       success: true,
@@ -233,6 +235,7 @@ export async function toggleProjectPublished(id: string, published: boolean) {
     revalidatePath("/portfolio");
     revalidatePath("/");
     revalidatePath("/admin/projects");
+    revalidateTag("projects", "max"); // invalidate generateStaticParams cache
 
     return { success: true, project: JSON.parse(JSON.stringify(updated)) };
   } catch (error: any) {
@@ -259,6 +262,7 @@ export async function toggleProjectFeatured(id: string, featured: boolean) {
     revalidatePath("/portfolio");
     revalidatePath("/");
     revalidatePath("/admin/projects");
+    revalidateTag("projects", "max"); // invalidate generateStaticParams cache
 
     return { success: true, project: JSON.parse(JSON.stringify(updated)) };
   } catch (error: any) {
@@ -283,6 +287,7 @@ export async function deleteProject(id: string) {
     revalidatePath("/portfolio");
     revalidatePath("/");
     revalidatePath("/admin/projects");
+    revalidateTag("projects", "max"); // invalidate generateStaticParams cache
 
     return { success: true, message: "Project deleted successfully." };
   } catch (error: any) {
