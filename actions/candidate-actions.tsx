@@ -8,7 +8,9 @@ import Job from "../models/Job";
 import Project from "../models/Project";
 import Candidate from "../models/Candidate";
 import { authOptions } from "../lib/auth";
-
+import nodemailer from "nodemailer";
+import { render } from "@react-email/components";
+import { WebworksApplicationCandidateEmail } from "@/emails/webworks-application-candidate";
 // ─── Auth Guard ─────────────────────────────────────────────────────────────
 async function checkAuth() {
   const session = await getServerSession(authOptions);
@@ -226,6 +228,36 @@ export async function submitApplication(data: ApplicationPayload) {
     consumeAppRateLimit(ip, data.email);
 
     revalidatePath("/admin/candidates");
+
+    // ── Step 7: Send Confirmation Email to Candidate ──
+    try {
+      const transporter = nodemailer.createTransport({
+        host: process.env.SMTP_HOST,
+        port: Number(process.env.SMTP_PORT) || 587,
+        secure: process.env.SMTP_SECURE === "true",
+        auth: {
+          user: process.env.SMTP_USER,
+          pass: process.env.SMTP_PASS,
+        },
+      });
+
+      const emailHtml = await render(
+        <WebworksApplicationCandidateEmail
+          candidateName={data.name.trim()}
+          jobTitle={job.title}
+        />
+      );
+
+      await transporter.sendMail({
+        from: `"Webworks Studio" <${process.env.SMTP_USER}>`,
+        to: data.email.toLowerCase().trim(),
+        subject: `Application Received: ${job.title} at Webworks Studio`,
+        html: emailHtml,
+      });
+    } catch (emailError) {
+      console.error("Failed to send candidate email:", emailError);
+      // Non-blocking: we still return success to the user even if email fails
+    }
 
     return {
       success: true,
