@@ -145,6 +145,9 @@ function useFileUpload(expectedType?: "image" | "document") {
       const res = await fetch("/api/upload", {
         method: "POST",
         body: formData,
+        headers: {
+          "x-upload-source": "apply",
+        },
       });
 
       let data;
