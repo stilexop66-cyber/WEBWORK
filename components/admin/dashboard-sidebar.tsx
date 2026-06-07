@@ -5,6 +5,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { ArrowLeft } from "lucide-react";
+import localFont from "next/font/local";
+
+const elometha = localFont({
+  src: "../../app/fonts/Elometha.otf",
+  weight: "400",
+  style: "normal",
+  display: "swap",
+});
 
 export default function DashboardSidebar() {
   const pathname = usePathname();
@@ -48,16 +56,10 @@ export default function DashboardSidebar() {
   return (
     <aside className="h-screen sticky top-0 w-64 flex-shrink-0 flex flex-col bg-black text-white z-30">
       {/* Logo / Brand */}
-      <div className="h-20 flex items-center gap-3 px-6 border-b border-zinc-800">
-        {/* Circular WS badge */}
-        <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center flex-shrink-0">
-          <span className="text-black text-xs font-black tracking-tight leading-none">
-            WS
-          </span>
-        </div>
-        <span className="text-white font-black text-base tracking-widest uppercase">
-          WWS
-        </span>
+      <div className="h-20 flex items-center justify-center border-b border-zinc-800 shrink-0 overflow-hidden px-2">
+        <Link href="/admin/dashboard" className={`${elometha.className} text-[1.6rem] sm:text-[1.8rem] whitespace-nowrap leading-relaxed text-[#ccff00] drop-shadow-md hover:scale-105 transition-transform duration-300 mt-2`}>
+          Webworks Studio
+        </Link>
       </div>
 
       {/* Navigation */}

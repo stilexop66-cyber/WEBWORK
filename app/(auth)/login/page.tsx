@@ -7,7 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import localFont from "next/font/local";
 
+const elometha = localFont({
+  src: "../../fonts/Elometha.otf",
+  weight: "400",
+  style: "normal",
+  display: "swap",
+});
 export default function LoginPage() {
   const router = useRouter();
   const [step, setStep] = useState<1 | 2>(1);
@@ -73,8 +80,8 @@ export default function LoginPage() {
       <div className="min-h-screen flex items-center justify-center bg-black p-4">
         <Card className="w-full max-w-md bg-zinc-950 border-zinc-800 text-white shadow-2xl">
           <CardHeader className="space-y-2 text-center">
-            <CardTitle className="text-3xl font-black tracking-wide text-[#ccff00]">
-              WEBWORKS STUDIO
+            <CardTitle className={`${elometha.className} text-[3rem] leading-none text-[#ccff00] drop-shadow-md hover:scale-105 transition-transform duration-300`}>
+              Webworks Studio
             </CardTitle>
             <CardDescription className="text-zinc-400">
               {step === 1 ? "Enter your credentials to receive a login code." : "Enter the 6-digit code sent to your email."}

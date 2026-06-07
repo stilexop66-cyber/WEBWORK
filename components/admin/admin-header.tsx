@@ -2,6 +2,14 @@
 
 import React from "react";
 import { useSession } from "next-auth/react";
+import localFont from "next/font/local";
+
+const elometha = localFont({
+  src: "../../app/fonts/Elometha.otf",
+  weight: "400",
+  style: "normal",
+  display: "swap",
+});
 
 export default function AdminHeader() {
   const { data: session } = useSession();
@@ -16,8 +24,8 @@ export default function AdminHeader() {
 
   return (
     <header className="h-16 bg-[#0a0a0a] border-b border-zinc-900 flex items-center justify-between px-8 flex-shrink-0">
-      {/* Left: logo / brand text */}
-      <span className="text-zinc-500 text-xs font-bold uppercase tracking-widest">WebWorks Studio</span>
+      {/* Left: empty space or breadcrumb placeholder */}
+      <div></div>
 
       {/* Right: avatar + name + role */}
       <div className="flex items-center gap-3">
