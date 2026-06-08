@@ -22,10 +22,11 @@ async function dbConnect() {
 
   if (!cached.promise) {
     const opts = {
-      bufferCommands: false,
-      maxPoolSize: 10,                  // Max concurrent DB connections
-      serverSelectionTimeoutMS: 5000,   // Fail fast if Atlas unreachable (5s)
-      socketTimeoutMS: 45000,           // Close idle sockets after 45s
+      bufferCommands: true,   // ← Queue requests instead of crashing
+      maxPoolSize: 20,        // ← Double the tables
+      minPoolSize: 2,         // ← Keep 2 connections always warm
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
     };
 
     cached.promise = mongoose.connect(MONGODB_URI!, opts).then((mongoose) => {
@@ -45,3 +46,11 @@ async function dbConnect() {
 
 export default dbConnect;
 export const connectToDatabase = dbConnect;
+
+// ── Eager warmup ─────────────────────────────────────────────────────────────
+// Fires once when this module is first imported (server startup / cold start).
+// Pre-establishes the connection pool so the FIRST user request is not the one
+// paying the Atlas TCP handshake cost (~4 s on a cold instance).
+dbConnect().catch((e) =>
+  console.warn("[db] Warmup connection failed — will retry on first request:", e)
+);

@@ -43,7 +43,7 @@ export default async function PortfolioGrid() {
                             {/* Project Image */}
                             <div className="w-full aspect-[4/3] bg-zinc-100 mb-6 sm:mb-8 overflow-hidden relative">
                                 <img
-                                    src={project.images?.cover || "/placeholder-cover.jpg"}
+                                    src={project.images?.cover || "/hero-images/portfolio-hero.png"}
                                     alt={project.title}
                                     className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                                 />

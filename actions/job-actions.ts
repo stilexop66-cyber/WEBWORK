@@ -1,7 +1,7 @@
 "use server";
 
 import { getServerSession } from "next-auth/next";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import { connectToDatabase } from "../lib/db";
 import Job from "../models/Job";
 import { authOptions } from "../lib/auth";
@@ -52,27 +52,69 @@ export type JobPayload = {
   };
 };
 
-// ─── Public Reads ────────────────────────────────────────────────────────────
+// ─── Field Projection ────────────────────────────────────────────────────────
+// Used for list views only. Excludes heavy fields: description, requirements[],
+// responsibilities[], benefits[], applicationQuestions[], seo.
+const JOB_LIST_PROJECTION =
+  "title slug department type experienceLevel location salary deadline startDate active featured skills overview createdAt updatedAt";
 
+// ─── Cached Public Reads ─────────────────────────────────────────────────────
 /**
- * Get all jobs (admin) or only active ones (public job board).
+ * Cached list query. Each unique filter combination gets its own cache entry
+ * because unstable_cache serialises the function arguments into the key.
+ *
+ * Cache is invalidated immediately whenever any admin write calls
+ * revalidateTag("jobs", "max"). The 1-hour TTL is a background safety net only.
  */
-export async function getJobs(
-  filters: { activeOnly?: boolean; featuredOnly?: boolean } = {}
-) {
-  try {
+const _getCachedJobs = unstable_cache(
+  async (filters: { activeOnly?: boolean; featuredOnly?: boolean }) => {
     await connectToDatabase();
 
     const query: Record<string, any> = {};
     if (filters.activeOnly) query.active = true;
     if (filters.featuredOnly) query.featured = true;
 
-    const jobs = await Job.find(query).sort({ createdAt: -1 }).lean();
+    const jobs = await Job.find(query)
+      .sort({ featured: -1, createdAt: -1 }) // pinned/featured jobs bubble to top
+      .select(JOB_LIST_PROJECTION)
+      .lean();
 
-    return {
-      success: true,
-      jobs: JSON.parse(JSON.stringify(jobs)),
-    };
+    return JSON.parse(JSON.stringify(jobs));
+  },
+  ["jobs-list"],
+  { tags: ["jobs"], revalidate: 3600 }
+);
+
+/**
+ * Cached slug lookup. Returns the full document (job detail page needs all fields).
+ * Cache key is unique per slug.
+ */
+const _getCachedJobBySlug = unstable_cache(
+  async (slug: string) => {
+    await connectToDatabase();
+    const job = await Job.findOne({ slug }).lean();
+    if (!job) return null;
+    return JSON.parse(JSON.stringify(job));
+  },
+  ["job-by-slug"],
+  { tags: ["jobs"], revalidate: 3600 }
+);
+
+// ─── Public Reads ────────────────────────────────────────────────────────────
+
+/**
+ * Get all jobs (admin view) or active/featured ones (public job board).
+ *
+ * Public callers: pass { activeOnly: true } to get only live postings.
+ * Results are served from the Next.js data cache and cost zero DB round-trips
+ * between writes. Cache is busted immediately when admin creates/edits/deletes.
+ */
+export async function getJobs(
+  filters: { activeOnly?: boolean; featuredOnly?: boolean } = {}
+) {
+  try {
+    const jobs = await _getCachedJobs(filters);
+    return { success: true, jobs };
   } catch (error: any) {
     console.error("getJobs error:", error);
     return { success: false, error: error.message || "Failed to load jobs." };
@@ -81,20 +123,13 @@ export async function getJobs(
 
 /**
  * Get a single job by its URL slug (public job detail page).
+ * Returns the full document including description, requirements, etc.
  */
 export async function getJobBySlug(slug: string) {
   try {
-    await connectToDatabase();
-    const job = await Job.findOne({ slug: slug.toLowerCase() }).lean();
-
-    if (!job) {
-      return { success: false, error: "Job posting not found." };
-    }
-
-    return {
-      success: true,
-      job: JSON.parse(JSON.stringify(job)),
-    };
+    const job = await _getCachedJobBySlug(slug.toLowerCase());
+    if (!job) return { success: false, error: "Job posting not found." };
+    return { success: true, job };
   } catch (error: any) {
     return { success: false, error: error.message };
   }
@@ -102,6 +137,7 @@ export async function getJobBySlug(slug: string) {
 
 /**
  * Get a single job by _id (admin edit view).
+ * NOT cached — admins always need the freshest document.
  */
 export async function getJobById(id: string) {
   try {
@@ -122,6 +158,7 @@ export async function getJobById(id: string) {
 }
 
 // ─── Admin Writes ────────────────────────────────────────────────────────────
+// Every write calls revalidateTag("jobs", "max") to immediately bust all cached reads.
 
 /**
  * Create a new job posting.
@@ -154,7 +191,7 @@ export async function createJob(data: JobPayload) {
     revalidatePath("/career");
     revalidatePath(`/career/${slugLower}`);
     revalidatePath("/admin/jobs");
-    revalidateTag("jobs", "max"); // invalidate generateStaticParams cache
+    revalidateTag("jobs", "max");
 
     return {
       success: true,
@@ -202,7 +239,7 @@ export async function updateJob(id: string, data: JobPayload) {
     revalidatePath("/career");
     revalidatePath(`/career/${slugLower}`);
     revalidatePath("/admin/jobs");
-    revalidateTag("jobs", "max"); // invalidate generateStaticParams cache
+    revalidateTag("jobs", "max");
 
     return {
       success: true,
@@ -227,7 +264,7 @@ export async function toggleJobActive(id: string, active: boolean) {
 
     revalidatePath("/career");
     revalidatePath("/admin/jobs");
-    revalidateTag("jobs", "max"); // invalidate generateStaticParams cache
+    revalidateTag("jobs", "max");
 
     return { success: true, job: JSON.parse(JSON.stringify(updated)) };
   } catch (error: any) {
@@ -248,7 +285,7 @@ export async function toggleJobFeatured(id: string, featured: boolean) {
 
     revalidatePath("/career");
     revalidatePath("/admin/jobs");
-    revalidateTag("jobs", "max"); // invalidate generateStaticParams cache
+    revalidateTag("jobs", "max");
 
     return { success: true, job: JSON.parse(JSON.stringify(updated)) };
   } catch (error: any) {
@@ -271,7 +308,7 @@ export async function deleteJob(id: string) {
 
     revalidatePath("/career");
     revalidatePath("/admin/jobs");
-    revalidateTag("jobs", "max"); // invalidate generateStaticParams cache
+    revalidateTag("jobs", "max");
 
     return { success: true, message: "Job posting deleted successfully." };
   } catch (error: any) {

@@ -140,8 +140,15 @@ const ProjectSchema: Schema<IProject> = new Schema(
 );
 
 // ─── Indexes ────────────────────────────────────────────────────────────────
-ProjectSchema.index({ featured: 1, published: 1 });
-ProjectSchema.index({ createdAt: -1 });
+// Covers: find({ published: true }).sort({ featured: -1, createdAt: -1 })
+// — the exact query used by the public portfolio page (publishedOnly filter).
+ProjectSchema.index({ published: 1, featured: -1, createdAt: -1 });
+
+// Covers: find({ featured: true, published: true }).sort({ featured: -1, createdAt: -1 })
+// — homepage featured projects section.
+ProjectSchema.index({ featured: 1, published: 1, createdAt: -1 });
+
+// Covers: tag-based filtering on the portfolio page
 ProjectSchema.index({ tags: 1 });
 
 // ─── Model ─────────────────────────────────────────────────────────────────

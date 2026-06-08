@@ -1,7 +1,7 @@
 "use server";
 
 import { getServerSession } from "next-auth/next";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import { connectToDatabase } from "../lib/db";
 import Project from "../models/Project";
 import { authOptions } from "../lib/auth";
@@ -47,15 +47,22 @@ export type ProjectPayload = {
   published?: boolean;
 };
 
-// ─── Public Reads ────────────────────────────────────────────────────────────
+// ─── Field Projection ────────────────────────────────────────────────────────
+// Used for list/card views only. Excludes the heavy rich-HTML case study fields:
+// description, challenge, solution, results (can be 10–50 KB each).
+const PROJECT_LIST_PROJECTION =
+  "title slug client industry tagline serviceType techStack timeline images tags featured published liveUrl caseStudyUrl createdAt updatedAt";
 
+// ─── Cached Public Reads ─────────────────────────────────────────────────────
 /**
- * Fetch all projects (admin view) or only published ones (public view).
+ * Cached list query. Each unique filter combination gets its own cache entry
+ * because unstable_cache serialises the function arguments into the key.
+ *
+ * Cache is invalidated immediately whenever any admin write calls
+ * revalidateTag("projects", "max"). The 1-hour TTL is a background safety net only.
  */
-export async function getProjects(
-  filters: { featuredOnly?: boolean; publishedOnly?: boolean } = {}
-) {
-  try {
+const _getCachedProjects = unstable_cache(
+  async (filters: { featuredOnly?: boolean; publishedOnly?: boolean }) => {
     await connectToDatabase();
 
     const query: Record<string, any> = {};
@@ -63,13 +70,46 @@ export async function getProjects(
     if (filters.featuredOnly) query.featured = true;
 
     const projects = await Project.find(query)
-      .sort({ createdAt: -1 })
+      .sort({ featured: -1, createdAt: -1 }) // pinned/featured projects bubble to top
+      .select(PROJECT_LIST_PROJECTION)
       .lean();
 
-    return {
-      success: true,
-      projects: JSON.parse(JSON.stringify(projects)),
-    };
+    return JSON.parse(JSON.stringify(projects));
+  },
+  ["projects-list"],
+  { tags: ["projects"], revalidate: 3600 }
+);
+
+/**
+ * Cached slug lookup. Returns the full document (project detail page needs all fields).
+ * Cache key is unique per slug.
+ */
+const _getCachedProjectBySlug = unstable_cache(
+  async (slug: string) => {
+    await connectToDatabase();
+    const project = await Project.findOne({ slug }).lean();
+    if (!project) return null;
+    return JSON.parse(JSON.stringify(project));
+  },
+  ["project-by-slug"],
+  { tags: ["projects"], revalidate: 3600 }
+);
+
+// ─── Public Reads ────────────────────────────────────────────────────────────
+
+/**
+ * Fetch all projects (admin view) or only published ones (public portfolio).
+ *
+ * Public callers: pass { publishedOnly: true } to get only visible projects.
+ * Results are served from the Next.js data cache and cost zero DB round-trips
+ * between writes. Cache is busted immediately when admin creates/edits/deletes.
+ */
+export async function getProjects(
+  filters: { featuredOnly?: boolean; publishedOnly?: boolean } = {}
+) {
+  try {
+    const projects = await _getCachedProjects(filters);
+    return { success: true, projects };
   } catch (error: any) {
     console.error("getProjects error:", error);
     return { success: false, error: error.message || "Failed to load projects." };
@@ -77,21 +117,14 @@ export async function getProjects(
 }
 
 /**
- * Fetch a single project by its URL slug (public page).
+ * Fetch a single project by its URL slug (public portfolio detail page).
+ * Returns the full document including description, challenge, solution, results.
  */
 export async function getProjectBySlug(slug: string) {
   try {
-    await connectToDatabase();
-    const project = await Project.findOne({ slug: slug.toLowerCase() }).lean();
-
-    if (!project) {
-      return { success: false, error: "Project not found." };
-    }
-
-    return {
-      success: true,
-      project: JSON.parse(JSON.stringify(project)),
-    };
+    const project = await _getCachedProjectBySlug(slug.toLowerCase());
+    if (!project) return { success: false, error: "Project not found." };
+    return { success: true, project };
   } catch (error: any) {
     return { success: false, error: error.message };
   }
@@ -99,6 +132,7 @@ export async function getProjectBySlug(slug: string) {
 
 /**
  * Fetch a single project by its MongoDB _id (admin edit view).
+ * NOT cached — admins always need the freshest document.
  */
 export async function getProjectById(id: string) {
   try {
@@ -119,6 +153,7 @@ export async function getProjectById(id: string) {
 }
 
 // ─── Admin Writes ────────────────────────────────────────────────────────────
+// Every write calls revalidateTag("projects", "max") to immediately bust all cached reads.
 
 /**
  * Create a new portfolio project.
@@ -151,7 +186,7 @@ export async function createProject(data: ProjectPayload) {
     revalidatePath(`/portfolio/${slugLower}`);
     revalidatePath("/");
     revalidatePath("/admin/projects");
-    revalidateTag("projects", "max"); // invalidate generateStaticParams cache
+    revalidateTag("projects", "max");
 
     return {
       success: true,
@@ -204,7 +239,7 @@ export async function updateProject(id: string, data: ProjectPayload) {
     revalidatePath(`/portfolio/${slugLower}`);
     revalidatePath("/");
     revalidatePath("/admin/projects");
-    revalidateTag("projects", "max"); // invalidate generateStaticParams cache
+    revalidateTag("projects", "max");
 
     return {
       success: true,
@@ -235,7 +270,7 @@ export async function toggleProjectPublished(id: string, published: boolean) {
     revalidatePath("/portfolio");
     revalidatePath("/");
     revalidatePath("/admin/projects");
-    revalidateTag("projects", "max"); // invalidate generateStaticParams cache
+    revalidateTag("projects", "max");
 
     return { success: true, project: JSON.parse(JSON.stringify(updated)) };
   } catch (error: any) {
@@ -262,7 +297,7 @@ export async function toggleProjectFeatured(id: string, featured: boolean) {
     revalidatePath("/portfolio");
     revalidatePath("/");
     revalidatePath("/admin/projects");
-    revalidateTag("projects", "max"); // invalidate generateStaticParams cache
+    revalidateTag("projects", "max");
 
     return { success: true, project: JSON.parse(JSON.stringify(updated)) };
   } catch (error: any) {
@@ -287,7 +322,7 @@ export async function deleteProject(id: string) {
     revalidatePath("/portfolio");
     revalidatePath("/");
     revalidatePath("/admin/projects");
-    revalidateTag("projects", "max"); // invalidate generateStaticParams cache
+    revalidateTag("projects", "max");
 
     return { success: true, message: "Project deleted successfully." };
   } catch (error: any) {

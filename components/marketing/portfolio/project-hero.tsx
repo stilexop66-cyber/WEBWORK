@@ -23,7 +23,7 @@ export default async function ProjectHero({ slug }: { slug: string }) {
                 <div className="w-full relative bg-[#050505] rounded-lg sm:rounded-2xl border-[8px] sm:border-[16px] border-[#0a0a0a] shadow-[0_30px_60px_rgba(0,0,0,0.6)] overflow-hidden flex flex-col justify-end aspect-square sm:aspect-[4/3] md:aspect-[16/9]">
                     <div className="absolute inset-0 z-0 opacity-40 mix-blend-luminosity">
                         <img
-                            src={project?.images?.cover || "/placeholder-cover.jpg"}
+                            src={project?.images?.cover || "/hero-images/portfolio-hero.png"}
                             alt={project?.title || "Project"}
                             className="w-full h-full object-cover object-top"
                         />

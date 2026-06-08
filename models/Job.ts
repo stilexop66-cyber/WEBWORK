@@ -163,9 +163,18 @@ const JobSchema: Schema<IJob> = new Schema(
 );
 
 // ─── Indexes ────────────────────────────────────────────────────────────────
-JobSchema.index({ active: 1, featured: 1 });
-JobSchema.index({ createdAt: -1 });
+// Covers: find({ active: true }).sort({ featured: -1, createdAt: -1 })
+// — the exact query used by the public job board (activeOnly filter).
+JobSchema.index({ active: 1, featured: -1, createdAt: -1 });
+
+// Covers: find({}).sort({ featured: -1, createdAt: -1 })
+// — admin list / featured-only queries without the active filter.
+JobSchema.index({ featured: -1, createdAt: -1 });
+
+// Covers: filter by job type and experience level
 JobSchema.index({ type: 1, experienceLevel: 1 });
+
+// Covers: skill-tag based filtering
 JobSchema.index({ skills: 1 });
 
 // ─── Model ─────────────────────────────────────────────────────────────────
