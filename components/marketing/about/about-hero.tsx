@@ -11,7 +11,7 @@ export default function AboutHero() {
                     loop
                     muted
                     playsInline
-                    className="absolute inset-0 w-full h-204 object-cover opacity-60 mix-blend-screen"
+                    className="absolute inset-0 w-full h-full object-cover opacity-60 mix-blend-screen"
                 >
                     <source src="/videos/Hero%20BG.mp4" type="video/mp4" />
                 </video>
@@ -63,7 +63,7 @@ export default function AboutHero() {
                 </div>
 
                 {/* Offset Paragraph Section */}
-                <div className="relative w-full flex flex-col md:ml-[15%] lg:ml-[25%] max-w-[800px] z-30 mt-8 sm:mt-0">
+                <div className="relative w-full flex flex-col md:ml-[5%] lg:ml-[25%] max-w-[800px] z-30 mt-8 sm:mt-0">
 
                     {/* The Hand-drawn Curly Arrow (Absolute positioned relative to this block) */}
                     <div className="absolute -top-16 -left-16 sm:-top-24 sm:-left-24 w-16 sm:w-24 hidden sm:block">

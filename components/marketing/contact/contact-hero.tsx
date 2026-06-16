@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 
 export default function ContactHero() {
     return (
-        <section className="relative w-full  min-h-screen flex flex-col justify-center bg-[#050505] pt-32 pb-0">
+        <section className="relative w-full  min-h-screen flex flex-col justify-center bg-[#050505] pt-32 pb-10">
 
             {/* ========================================================
                 1. BACKGROUND ASSET LAYER

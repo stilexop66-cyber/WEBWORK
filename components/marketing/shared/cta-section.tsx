@@ -5,12 +5,12 @@ import { ArrowUpRight } from "lucide-react";
 
 export default function CtaSection() {
     return (
-        <section className="w-full bg-white text-black overflow-hidden flex flex-col pt-20 sm:pt-32 pb-16">
+        <section className="w-full bg-white text-black overflow-hidden flex flex-col pt-10 sm:pt-16 pb-10 md:pb-16">
 
             {/* ========================================================
                 PART 1: "LET'S SIT & TALK" (Top Split Section)
             ======================================================== */}
-            <div className="w-full max-w-[1400px] mx-auto px-6 md:px-12 grid grid-cols-1 xl:grid-cols-12 gap-12 xl:gap-8 mb-20 lg:mb-28">
+            <div className="w-full max-w-[1400px] mx-auto px-6 md:px-12 grid grid-cols-1 xl:grid-cols-12 gap-12 xl:gap-8  mb-10 lg:mb-28">
 
                 {/* Left Side: Headline */}
                 <div className="xl:col-span-6 flex flex-col items-start">
@@ -62,7 +62,7 @@ export default function CtaSection() {
                 PART 2: FADED HEADER
             ======================================================== */}
             <div className="w-full text-center mb-8 px-4">
-                <h2 className="font-test-national font-black text-[3.2rem] sm:text-[6rem] lg:text-[9rem] leading-[0.8] uppercase tracking-wide scale-y-[1.2] bg-linear-to-b from-[#000000]  to-transparent bg-clip-text text-transparent">
+                <h2 className="font-test-national font-black text-[45px] sm:text-[5rem] lg:text-[9rem] leading-[0.8] uppercase tracking-wide scale-y-[1.2] bg-linear-to-b from-[#000000]  to-transparent bg-clip-text text-transparent">
                     HAVE A PROJECT ? LET’S TALK
                 </h2>
             </div>
@@ -86,13 +86,13 @@ export default function CtaSection() {
             {/* ========================================================
                 PART 4: MASSIVE FLOATING COMPOSITION (Let's Build Something)
             ======================================================== */}
-            <div className="relative w-full max-w-350 mx-auto flex flex-col items-center justify-center px-4 pb-20 pt-10">
+            <div className="relative w-full max-w-350 mx-auto flex flex-col items-center justify-center px-4 lg:pb-10 pt-0">
 
                 <div className="w-full flex flex-col items-center leading-[0.8] text-center">
 
                     {/* Row 1: LET'S BUILD + 3 Cards */}
                     <div className="w-full flex justify-between items-start xl:px-[5%] relative z-0">
-                        <h3 className="font-test-national font-black text-[4.5rem] sm:text-[8rem] lg:text-[9.5rem] uppercase scale-y-[1.2] bg-gradient-to-b from-[#000000] to-transparent bg-clip-text text-transparent z-10 text-left relative tracking-wide lg:text-nowrap pt-5">
+                        <h3 className="font-test-national font-black text-[6rem] md:text-[8rem] lg:text-[9.5rem] uppercase scale-y-[1.2] bg-gradient-to-b from-[#000000] to-transparent bg-clip-text text-transparent z-10 text-left relative tracking-wide lg:text-nowrap md:pt-5">
                             LET’S BUILD
                         </h3>
                         {/* Top Right - 3 Cards */}
@@ -110,48 +110,48 @@ export default function CtaSection() {
                     </div>
 
                     {/* Row 2 */}
-                    <div className="w-full relative flex justify-center items-center mt-12 lg:mt-6 z-0">
-                        <h3 className="font-test-national font-black text-[4.8rem] sm:text-[9rem] lg:text-[15rem] uppercase scale-y-[1.2] bg-gradient-to-b from-[#000000] to-transparent bg-clip-text text-transparent z-10 text-center tracking-wide ">
+                    <div className="w-full relative flex justify-center items-center mt-6 md:mt-8 lg:mt-6 z-0">
+                        <h3 className="font-test-national font-black text-[7rem] md:text-[12rem] lg:text-[15rem] uppercase scale-y-[1.2] bg-gradient-to-b from-[#000000] to-transparent bg-clip-text text-transparent z-10 text-center tracking-wide ">
                             SOMETHING
                         </h3>
 
                         {/* Mid Left Card */}
-                        <div className="absolute left-[2%] xl:left-[0%] top-[55%] -translate-y-1/2 z-0 hidden md:block">
+                        <div className="absolute left-[2%] xl:left-[0%] top-[55%] -translate-y-1/2 z-0 hidden lg:block">
                             <div className="bg-black w-[250px] h-[200px] p-0 rotate-[-10deg] hover:rotate-0 transition-transform">
                                 <img src="home-IMG/cta/placeholder-project-4.png" alt="Project" className="w-full h-full object-cover bg-white" />
                             </div>
                         </div>
 
                         {/* Mid Right Card */}
-                        <div className="absolute right-[2%] xl:right-[0%] top-[40%] -translate-y-1/2 z-0 hidden md:block">
+                        <div className="absolute right-[2%] xl:right-[0%] top-[40%] -translate-y-1/2 z-0 hidden lg:block">
                             <div className="bg-black w-[250px] h-[200px] p-0 rotate-[5deg] hover:rotate-0 transition-transform">
                                 <img src="home-IMG/cta/placeholder-project-5.png" alt="Project" className="w-full h-full object-cover bg-white" />
                             </div>
                         </div>
 
                         {/* Pill: BUSINESS ENHANCEMENT */}
-                        <div className="absolute top-[-5%] lg:top-[-16%] left-[10%] lg:left-[18%] z-30 rotate-[-12deg] hidden sm:block">
-                            <div className="bg-[#ccff00] text-black font-test-national font-bold text-xs lg:text-[20px] tracking-widest uppercase px-6 py-2 rounded-full">
+                        <div className="absolute top-[-15%] lg:top-[-16%] left-[7%] lg:left-[18%] z-30 rotate-[-12deg] hidden sm:block">
+                            <div className="bg-[#ccff00] text-black font-test-national font-bold text-xs lg:text-[20px] tracking-widest uppercase px-3 lg:px-6  py-2 rounded-full">
                                 BUSINESS ENHANCEMENT
                             </div>
                         </div>
 
                         {/* Rectangle: CONTACT US */}
-                        <div className="absolute bottom-[-10%] lg:bottom-[-5%] right-[15%] lg:right-[25%] z-30 group hidden sm:block">
-                            <Link href="/contact" className="bg-[#ccff00] text-black font-test-national  text-xl lg:text-[28px] tracking-wide uppercase px-6 lg:px-8 pt-4 pb-2 lg:pt-5 lg:pb-3 flex items-center gap-2 hover:bg-black hover:text-[#ccff00] transition-colors relative z-40">
+                        <div className="absolute bottom-[-10%] lg:bottom-[-5%] right-[27%] lg:right-[25%] z-30 group hidden sm:block">
+                            <Link href="/contact" className="bg-[#ccff00] text-black font-test-national  text-xl lg:text-[28px] tracking-wide uppercase px-4 lg:px-8 pt-4 pb-2 lg:pt-5 lg:pb-3 flex items-center gap-2 hover:bg-black hover:text-[#ccff00] transition-colors relative z-40">
                                 CONTACT US <ArrowUpRight className="w-6 h-6 lg:w-8 lg:h-8 stroke-[1.3]" />
                             </Link>
                         </div>
                     </div>
 
                     {/* Row 3 */}
-                    <div className="w-full relative flex justify-center mt-16 lg:mt-2 z-0">
-                        <h3 className="font-test-national font-black text-[2.5rem] sm:text-[5rem] lg:text-[9.5rem] uppercase scale-y-[1.2] bg-gradient-to-b from-[#000000] to-transparent bg-clip-text text-transparent z-10 text-center tracking-wide pt-8 relative">
+                    <div className="w-full relative flex justify-center mt-1 md:mt-3 lg:mt-2 z-0">
+                        <h3 className="font-test-national font-black text-[3.1rem] md:text-[6.2rem] lg:text-[9.5rem] uppercase scale-y-[1.2] bg-gradient-to-b from-[#000000] to-transparent bg-clip-text text-transparent z-10 text-center tracking-wide pt-3 md:pt-5 lg:pt-8 relative">
                             THAT IMPROVES BUSINESS
                         </h3>
 
                         {/* Pill: BRAND VALUE */}
-                        <div className="absolute top-[-40%] lg:top-[3%] right-[8%] lg:right-[5%] z-30 rotate-[12deg] hidden sm:block">
+                        <div className="absolute top-[-5%] lg:top-[3%] right-[8%] lg:right-[5%] z-30 rotate-[12deg] hidden sm:block">
                             <div className="bg-[#ccff00] text-black font-test-national  text-xs lg:text-[20px] tracking-widest uppercase px-6 py-2 rounded-full">
                                 BRAND VALUE
                             </div>
