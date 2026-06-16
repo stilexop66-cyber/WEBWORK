@@ -50,7 +50,7 @@ export default function ContactHero() {
                     </div>
 
                     {/* Massive Headline */}
-                    <h1 className="font-test-national font-black uppercase leading-[1] tracking-wide text-white text-[4.8rem] min-[400px]:text-[5.2rem] sm:text-[6.5rem] md:text-[9.5rem] lg:text-[9.5rem] flex flex-col items-start ">
+                    <h1 className="font-test-national font-black uppercase leading-[1] tracking-wide text-white text-[4.8rem] min-[400px]:text-[5.1rem] sm:text-[6.5rem] md:text-[9.5rem] lg:text-[9.5rem] flex flex-col items-start ">
                         <span className="sm:-ml-0 lg:-ml-10">
                             HAVE AN <span className="text-[#ccff00]">IDEA?</span>
                         </span>
