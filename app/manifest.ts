@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "WebWorks Studio — Premium Web Development Agency",
+    name: "WebWorks Studio | Premium Web Development Agency",
     short_name: "WebWorks Studio",
     description:
       "Premium full-stack web development agency based in Kolkata, India. Bespoke digital design, SaaS engineering, and high-performance web architectures.",

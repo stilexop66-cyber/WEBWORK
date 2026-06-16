@@ -15,13 +15,13 @@ import {
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Our Services — Web Design, Full-Stack Dev & SaaS Engineering",
+  title: "Our Services | Web Design, Full-Stack Dev & SaaS Engineering",
   description:
     "Explore our services: custom website design, full-stack web development, SaaS engineering, UI/UX design, ecommerce solutions, and API integration. WebWorks Studio — Kolkata-based agency delivering worldwide.",
   keywords: [...SERVICES_KEYWORDS, ...GLOBAL_KEYWORDS.slice(0, 25)],
   openGraph: {
     ...DEFAULT_OG,
-    title: `Our Services — Web Design, Full-Stack Dev & SaaS Engineering | ${SITE_NAME}`,
+    title: `Our Services | Web Design, Full-Stack Dev & SaaS Engineering | ${SITE_NAME}`,
     description:
       "Custom website design, full-stack development, SaaS engineering, and UI/UX. We help your brand stand out with logic-first engineering and meticulous design.",
     url: `${SITE_URL}/services`,

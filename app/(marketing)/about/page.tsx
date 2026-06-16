@@ -17,13 +17,13 @@ import {
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About Us — Our Mission, Process & Team",
+  title: "About Us | Our Mission, Process & Team",
   description:
     "Meet WebWorks Studio — a Kolkata-based web development agency driven by logic-first engineering and bold design. Learn about our philosophy, agile process, and the team building digital experiences for clients across India and worldwide.",
   keywords: [...ABOUT_KEYWORDS, ...GLOBAL_KEYWORDS.slice(0, 20)],
   openGraph: {
     ...DEFAULT_OG,
-    title: `About Us — Our Mission, Process & Team | ${SITE_NAME}`,
+    title: `About Us | Our Mission, Process & Team | ${SITE_NAME}`,
     description:
       "We begin every project by aligning with your goals, then we craft bold, lasting digital experiences. Based in Kolkata, serving India and the world.",
     url: `${SITE_URL}/about`,

@@ -56,7 +56,7 @@ export const metadata: Metadata = {
   // Title template: child pages supply "%s", root uses default
   title: {
     template: `%s | ${SITE_NAME}`,
-    default: `${SITE_NAME} — Premium Full-Stack Web Development Agency in Kolkata, India`,
+    default: `${SITE_NAME} | Premium Full-Stack Web Development Agency in Kolkata, India`,
   },
 
   description: SITE_DESCRIPTION,

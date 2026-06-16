@@ -16,13 +16,13 @@ import {
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Our Portfolio — Case Studies & Featured Projects",
+  title: "Our Portfolio | Case Studies & Featured Projects",
   description:
     "Browse our portfolio of premium web design and development projects. From SaaS platforms to ecommerce stores, see how WebWorks Studio delivers high-converting digital experiences for clients in Kolkata, across India, and worldwide.",
   keywords: [...PORTFOLIO_KEYWORDS, ...GLOBAL_KEYWORDS.slice(0, 20)],
   openGraph: {
     ...DEFAULT_OG,
-    title: `Our Portfolio — Case Studies & Featured Projects | ${SITE_NAME}`,
+    title: `Our Portfolio | Case Studies & Featured Projects | ${SITE_NAME}`,
     description:
       "Explore our featured web development projects and case studies. Logic-first engineering meets meticulous design.",
     url: `${SITE_URL}/portfolio`,

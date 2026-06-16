@@ -20,7 +20,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Premium Web Development Agency | Custom Websites That Convert",
   description:
-    "WebWorks Studio — a premium web development agency in Kolkata, India. We engineer flawless digital architecture with React, Next.js & MongoDB. From strategic restructuring to high-performance frontend code, we build websites that speak.",
+    "WebWorks Studio | a premium web development agency in Kolkata, India. We engineer flawless digital architecture with React, Next.js & MongoDB. From strategic restructuring to high-performance frontend code, we build websites that speak.",
   keywords: [...HOME_KEYWORDS, ...GLOBAL_KEYWORDS.slice(0, 30)],
   openGraph: {
     ...DEFAULT_OG,

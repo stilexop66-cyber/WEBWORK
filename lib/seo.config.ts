@@ -187,7 +187,7 @@ export const DEFAULT_OG = {
       url: `${SITE_URL}/og-image.png`,
       width: 1200,
       height: 630,
-      alt: "WebWorks Studio — Premium Web Development Agency in Kolkata, India",
+      alt: "WebWorks Studio | Premium Web Development Agency in Kolkata, India",
       type: "image/png",
     },
   ],

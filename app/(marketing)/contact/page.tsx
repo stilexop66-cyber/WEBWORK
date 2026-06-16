@@ -13,7 +13,7 @@ import {
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Contact Us — Get a Free Quote for Your Project",
+  title: "Contact Us | Get a Free Quote for Your Project",
   description:
     "Ready to build something incredible? Contact WebWorks Studio for a free consultation and project quote. Based in Kolkata, India — we work with clients across India and globally. Fill out the form and our team will get in touch within 24 hours.",
   keywords: [...CONTACT_KEYWORDS, ...GLOBAL_KEYWORDS.slice(0, 15)],

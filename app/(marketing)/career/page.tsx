@@ -15,13 +15,13 @@ import {
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Careers — Join Our Team of Designers & Engineers",
+  title: "Careers | Join Our Team of Designers & Engineers",
   description:
     "Explore career opportunities at WebWorks Studio. We're hiring web developers, designers, and engineers in Kolkata and remote positions across India. Join a team that builds premium digital experiences for global clients.",
   keywords: [...CAREER_KEYWORDS, ...GLOBAL_KEYWORDS.slice(0, 15)],
   openGraph: {
     ...DEFAULT_OG,
-    title: `Careers — Join Our Team | ${SITE_NAME}`,
+    title: `Careers | Join Our Team | ${SITE_NAME}`,
     description:
       "Want to join our core team? Explore career opportunities at WebWorks Studio — Kolkata-based, globally impactful.",
     url: `${SITE_URL}/career`,
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     ...DEFAULT_TWITTER,
     title: `Careers | ${SITE_NAME}`,
     description:
-      "Join WebWorks Studio — we're hiring developers, designers, and engineers. Remote & Kolkata positions.",
+      "Join WebWorks Studio | we're hiring developers, designers, and engineers. Remote & Kolkata positions.",
   },
   alternates: {
     canonical: "/career",
