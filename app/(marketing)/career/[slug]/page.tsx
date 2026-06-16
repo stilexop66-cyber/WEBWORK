@@ -1,11 +1,92 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import CareersHero from "@/components/marketing/careers/careers-hero";
 import JobDetails from "@/components/marketing/careers/job-details";
+import JsonLd from "@/components/shared/JsonLd";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
+import dbConnect from "@/lib/db";
+import Job from "@/models/Job";
+import {
+  SITE_URL,
+  SITE_NAME,
+  DEFAULT_OG,
+  DEFAULT_TWITTER,
+  getJobPostingSchema,
+  getBreadcrumbSchema,
+} from "@/lib/seo.config";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
+
+// ─── Dynamic SEO Metadata ───────────────────────────────────────────────────
+interface GenerateMetadataProps {
+  params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata(
+  { params }: GenerateMetadataProps
+): Promise<Metadata> {
+  const { slug } = await params;
+
+  try {
+    await dbConnect();
+    const job = await Job.findOne({ slug, active: true })
+      .select("title overview seo type experienceLevel location department skills")
+      .lean();
+
+    if (!job) {
+      return {
+        title: "Position Not Found",
+        description: "This job posting doesn't exist or is no longer active.",
+        robots: { index: false, follow: true },
+      };
+    }
+
+    const title = job.seo?.metaTitle || `${job.title} — ${job.type} ${job.location}`;
+    const description =
+      job.seo?.metaDescription ||
+      `Apply for ${job.title} at ${SITE_NAME}. ${job.type} position in ${job.location}. ${job.overview?.slice(0, 120) || ""}`;
+
+    return {
+      title,
+      description,
+      keywords: [
+        job.title,
+        `${job.title} job`,
+        job.type || "",
+        job.experienceLevel || "",
+        job.location || "",
+        job.department || "",
+        ...(job.skills || []),
+        "web developer jobs",
+        "tech jobs Kolkata",
+        "IT careers India",
+        SITE_NAME,
+      ].filter(Boolean),
+      openGraph: {
+        ...DEFAULT_OG,
+        title: `${title} | ${SITE_NAME}`,
+        description,
+        url: `${SITE_URL}/career/${slug}`,
+        type: "article",
+      },
+      twitter: {
+        ...DEFAULT_TWITTER,
+        title: `${title} | ${SITE_NAME}`,
+        description,
+      },
+      alternates: {
+        canonical: `/career/${slug}`,
+      },
+    };
+  } catch {
+    return {
+      title: "Career Opportunity",
+      description: `View this career opportunity at ${SITE_NAME}.`,
+    };
+  }
+}
 
 // Inline fallback for job details section
 function JobDetailsFallback() {
@@ -64,8 +145,51 @@ interface JobPostingPageProps {
 export default async function JobPostingPage({ params }: JobPostingPageProps) {
     const { slug } = await params;
 
+    // Fetch job data for JSON-LD
+    let jobJsonLd = null;
+    try {
+        await dbConnect();
+        const job = await Job.findOne({ slug, active: true })
+            .select("title overview slug location type createdAt deadline salary")
+            .lean();
+
+        if (job) {
+            jobJsonLd = getJobPostingSchema({
+                title: job.title,
+                description: job.overview || "",
+                slug: job.slug,
+                location: job.location || "Remote",
+                type: job.type || "Full-time",
+                datePosted: job.createdAt
+                    ? new Date(job.createdAt).toISOString()
+                    : new Date().toISOString(),
+                deadline: job.deadline
+                    ? new Date(job.deadline).toISOString()
+                    : undefined,
+                salaryMin: job.salary?.disclosed ? job.salary?.min : undefined,
+                salaryMax: job.salary?.disclosed ? job.salary?.max : undefined,
+                salaryCurrency: job.salary?.currency,
+                salaryPeriod: job.salary?.period,
+            });
+        }
+    } catch {
+        // Silently fail — page still renders
+    }
+
     return (
         <main className="flex min-h-screen flex-col items-center justify-start w-full bg-[#050505]">
+            {/* Breadcrumb JSON-LD */}
+            <JsonLd
+                data={getBreadcrumbSchema([
+                    { name: "Home", url: SITE_URL },
+                    { name: "Careers", url: `${SITE_URL}/career` },
+                    { name: "Position", url: `${SITE_URL}/career/${slug}` },
+                ])}
+            />
+
+            {/* JobPosting JSON-LD — powers Google Jobs integration */}
+            {jobJsonLd && <JsonLd data={jobJsonLd} />}
+
             {/* Hero is static — renders instantly */}
             <CareersHero />
 

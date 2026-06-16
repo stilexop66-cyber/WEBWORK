@@ -29,6 +29,7 @@
 20. [Performance Optimisations Applied](#20-performance-optimisations-applied)
 21. [Common Issues & Fixes](#21-common-issues--fixes)
 22. [Scripts Reference](#22-scripts-reference)
+23. [SEO & AI Discoverability](#23-seo--ai-discoverability)
 
 ---
 
@@ -1212,6 +1213,159 @@ npm run lint     # Run ESLint across the codebase
 npm run seed     # Seed MongoDB: admin + 3 projects + 3 jobs
 npm run email    # Start React Email preview server (edit email templates)
 ```
+
+---
+
+## 23. SEO & AI Discoverability
+
+WebWorks Studio ships with **enterprise-grade SEO** covering every parameter — rich metadata, Open Graph, Twitter Cards, JSON-LD structured data, dynamic sitemap, robots.txt, web manifest, canonical URLs, geo-targeting, and AI bot discoverability.
+
+### 23.1 Files Overview
+
+#### New Files Created
+
+| File | Purpose |
+|---|---|
+| `lib/seo.config.ts` | Central SEO hub — 70+ keywords, JSON-LD generators, OG/Twitter defaults |
+| `components/shared/JsonLd.tsx` | Reusable structured data component |
+| `app/robots.ts` | AI-friendly crawler rules (15+ AI bots allowed) |
+| `app/sitemap.ts` | Dynamic sitemap with DB-fetched projects & jobs |
+| `app/manifest.ts` | PWA web app manifest |
+
+#### Modified Pages (Rich Metadata Added)
+
+| File | Changes |
+|---|---|
+| `app/layout.tsx` | Global metadata foundation — `metadataBase`, title template, 70+ keywords, OG, Twitter, robots, verification, geo tags, JSON-LD |
+| `app/(marketing)/page.tsx` | Homepage SEO + breadcrumb JSON-LD |
+| `app/(marketing)/about/page.tsx` | About SEO + `AboutPage` JSON-LD |
+| `app/(marketing)/services/page.tsx` | Services SEO + 4× `Service` JSON-LD schemas |
+| `app/(marketing)/portfolio/page.tsx` | Portfolio SEO + `CollectionPage` JSON-LD |
+| `app/(marketing)/contact/page.tsx` | Contact SEO + `ContactPage` JSON-LD |
+| `app/(marketing)/career/page.tsx` | Career SEO + breadcrumb JSON-LD |
+| `app/(marketing)/portfolio/[slug]/page.tsx` | `generateMetadata` from DB + `CreativeWork` JSON-LD |
+| `app/(marketing)/career/[slug]/page.tsx` | `generateMetadata` from DB + `JobPosting` JSON-LD (Google Jobs) |
+
+---
+
+### 23.2 Geo-Targeting Strategy (Kolkata → India → Global)
+
+Every page carries layered geo-targeting keywords and meta tags:
+
+| Scope | Example Keywords |
+|---|---|
+| **Kolkata (Local)** | web development company in Kolkata, best web developer Kolkata, web design agency Kolkata, IT company Kolkata |
+| **India (National)** | top web development company in India, hire Indian web developer, web development services India |
+| **Global** | web development agency, custom website development, SaaS development company, React development agency |
+
+**Geo meta tags** on every page:
+```html
+<meta name="geo.region" content="IN-WB" />
+<meta name="geo.placename" content="Kolkata" />
+<meta name="geo.position" content="22.5726;88.3639" />
+<meta name="ICBM" content="22.5726, 88.3639" />
+<meta name="distribution" content="global" />
+<meta name="coverage" content="Worldwide" />
+```
+
+---
+
+### 23.3 AI Bot Crawling (15+ AI Assistants Allowed)
+
+`app/robots.ts` explicitly allows these AI bots so they can crawl and recommend the site:
+
+| Bot User-Agent | AI Assistant |
+|---|---|
+| `GPTBot` | ChatGPT / OpenAI |
+| `ChatGPT-User` | ChatGPT browsing mode |
+| `Google-Extended` | Google Gemini / AI Overviews |
+| `anthropic-ai` / `ClaudeBot` | Claude (Anthropic) |
+| `PerplexityBot` | Perplexity AI |
+| `Meta-ExternalAgent` / `FacebookBot` | Meta AI |
+| `Applebot` / `Applebot-Extended` | Siri / Apple Intelligence |
+| `cohere-ai` | Cohere AI |
+| `Amazonbot` | Alexa / Amazon |
+| `Bytespider` | TikTok / ByteDance |
+| `Copilot` | Microsoft Copilot |
+| `YouBot` | You.com AI |
+| `CCBot` | Common Crawl (trains many AI models) |
+
+When any AI assistant is asked *"find me a good web development agency"*, your site is crawlable and indexable by all of them.
+
+---
+
+### 23.4 JSON-LD Structured Data (7 Schema Types)
+
+| Schema Type | Where | Powers |
+|---|---|---|
+| `Organization` | Every page (layout) | Google Knowledge Panel |
+| `WebSite` + `SearchAction` | Every page (layout) | Google Sitelinks Search Box |
+| `ProfessionalService` (LocalBusiness) | Every page (layout) | Google Maps / Local Pack |
+| `Service` (×4) | Services page | Rich service listings |
+| `CreativeWork` | Portfolio `[slug]` | Rich project cards |
+| `JobPosting` | Career `[slug]` | **Google Jobs integration** |
+| `BreadcrumbList` | All pages | Breadcrumb rich results |
+
+---
+
+### 23.5 Complete Meta Tag Coverage
+
+Every page includes:
+
+- `<title>` with template suffix `| WebWorks Studio`
+- `<meta name="description">` — 150-160 chars, keyword-rich
+- `<meta name="keywords">` — 30-80+ targeted keywords per page
+- `<meta name="robots">` + `<meta name="googlebot">` with `max-image-preview:large`
+- `<meta property="og:title/description/image/url/type/locale/site_name">`
+- `<meta name="twitter:card/title/description/image/site/creator">`
+- `<link rel="canonical">` — prevents duplicate content
+- `<meta name="author/creator/publisher/generator/application-name">`
+- `<meta name="format-detection">` — prevents auto-linking
+- `<meta name="geo.*">` tags for local SEO
+- Verification placeholders (Google, Bing, Yandex)
+
+---
+
+### 23.6 Dynamic Sitemap
+
+`app/sitemap.ts` generates:
+
+- **6 static pages** with proper `priority` and `changeFrequency`
+- **All published projects** from MongoDB → `/portfolio/[slug]` (with image sitemaps)
+- **All active jobs** from MongoDB → `/career/[slug]`
+
+Accessible at: `/sitemap.xml`
+
+---
+
+### 23.7 Dynamic Metadata on Slug Pages
+
+Both `portfolio/[slug]` and `career/[slug]` use `generateMetadata()` to fetch SEO data from the database:
+
+- Uses `project.seo.metaTitle` / `job.seo.metaTitle` when available, falls back to title
+- Uses `project.seo.metaDescription` / `job.seo.metaDescription` or auto-generates
+- Uses `project.seo.ogImage` / `project.images.cover` for OG images
+- Sets canonical URL to the slug path
+- Injects `CreativeWork` / `JobPosting` JSON-LD from DB data
+
+---
+
+### 23.8 Action Items After Deployment
+
+1. **Replace verification codes** in `app/layout.tsx`:
+   - `YOUR_GOOGLE_VERIFICATION_CODE` → [Google Search Console](https://search.google.com/search-console)
+   - `YOUR_BING_VERIFICATION_CODE` → [Bing Webmaster Tools](https://www.bing.com/webmasters)
+   - `YOUR_YANDEX_VERIFICATION_CODE` → [Yandex Webmaster](https://webmaster.yandex.com)
+
+2. **Set production domain** in `lib/seo.config.ts` → update `SITE_URL`
+
+3. **Add OG image** → place a 1200×630px `og-image.png` in `/public/`
+
+4. **Add social links** → update the `sameAs` array in `lib/seo.config.ts`
+
+5. **Validate structured data** → [Google Rich Results Test](https://search.google.com/test/rich-results)
+
+6. **Test social sharing** → [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/)
 
 ---
 
