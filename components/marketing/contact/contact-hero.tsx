@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 
 export default function ContactHero() {
     return (
-        <section className="relative w-full h-auto min-h-screen flex flex-col justify-center bg-[#050505] pt-32 pb-20">
+        <section className="relative w-full  min-h-screen flex flex-col justify-center bg-[#050505] pt-32 pb-0">
 
             {/* ========================================================
                 1. BACKGROUND ASSET LAYER
@@ -14,7 +14,7 @@ export default function ContactHero() {
                     loop
                     muted
                     playsInline
-                    className="absolute inset-0 w-auto h-204 object-cover opacity-60 mix-blend-screen"
+                    className="absolute inset-0 w-full h-full object-cover opacity-60 mix-blend-screen"
                 >
                     <source src="/videos/Hero%20BG.mp4" type="video/mp4" />
                 </video>
@@ -37,7 +37,7 @@ export default function ContactHero() {
             {/* ========================================================
                 3. MAIN CONTENT CONTAINER
             ======================================================== */}
-            <div className="relative z-10 w-full max-w-[1200px] mx-auto px-6 md:px-12 flex flex-col items-center">
+            <div className="relative z-10 w-full max-w-[1200px] mx-auto px-10 sm:px-20 md:px-12 flex flex-col items-center">
 
                 {/* --- TOP: Eyebrow & Massive Headline --- */}
                 <div className="flex flex-col items-center w-full mb-16 lg:mb-16">
@@ -50,8 +50,8 @@ export default function ContactHero() {
                     </div>
 
                     {/* Massive Headline */}
-                    <h1 className="font-test-national font-black uppercase leading-[1] tracking-wide text-white text-[3.8rem] min-[400px]:text-[4.5rem] sm:text-[6.5rem] md:text-[7.5rem] lg:text-[9.5rem] flex flex-col items-start">
-                        <span className="-ml-1 sm:-ml-2 lg:-ml-10">
+                    <h1 className="font-test-national font-black uppercase leading-[1] tracking-wide text-white text-[4.9rem] min-[400px]:text-[5.5rem] sm:text-[6.5rem] md:text-[9.5rem] lg:text-[9.5rem] flex flex-col items-start ">
+                        <span className="sm:-ml-0 lg:-ml-10">
                             HAVE AN <span className="text-[#ccff00]">IDEA?</span>
                         </span>
                         <span className="flex items-start gap-4 mt-2 sm:mt-4">

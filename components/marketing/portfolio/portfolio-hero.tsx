@@ -45,7 +45,7 @@ export default function ServicesHero() {
 
                 {/* Massive Headline */}
                 <div className="relative w-full mb-12 sm:mb-16 flex flex-col items-center text-center">
-                    <h1 className="font-test-national font-black uppercase leading-[0.9] tracking-wide text-white text-[3.5rem] min-[400px]:text-[4.5rem] sm:text-[6.5rem] md:text-[7.5rem] lg:text-[8.5rem] scale-y-[1.1] origin-top-center">
+                    <h1 className="font-test-national font-black uppercase leading-[0.9] tracking-wide text-white text-[5rem] min-[400px]:text-[5.7rem] sm:text-[6.5rem] md:text-[9.5rem] lg:text-[9.5rem] scale-y-[1.1] origin-top-center">
                         <span className="text-[#ccff00]">WHAT</span> WE HAVE<br/>
                         TILL NOW
                         <span

@@ -62,7 +62,7 @@ export default function AboutTeam() {
                 {/* ========================================================
                     TEAM GRID SECTION
                 ======================================================== */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-10 w-full max-w-300 h-140">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-10 w-full">
                     {teamMembers.map((member, index) => (
                         <div
                             key={index}
@@ -73,7 +73,7 @@ export default function AboutTeam() {
                                 <img
                                     src={member.image}
                                     alt={member.name}
-                                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 grayscale group-hover:grayscale-0"
+                                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105  "
                                 />
                             </div>
 

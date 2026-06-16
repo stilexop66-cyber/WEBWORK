@@ -17,7 +17,7 @@ export default function AboutMissionFounder() {
                     {/* Eyebrow */}
                     <div className="flex items-center gap-4 mb-6">
                         <span className="h-[2px] w-8 md:w-12 bg-[#ccff00]"></span>
-                        <span className="text-zinc-500 tracking-[0.2em] text-[11px] sm:text-[20px] font-jetbrains-mono font-bold uppercase">
+                        <span className="text-black tracking-[0.2em] text-[11px] sm:text-[20px] font-jetbrains-mono font-bold uppercase">
                             [2] OUR MISSION
                         </span>
                     </div>
@@ -143,7 +143,7 @@ export default function AboutMissionFounder() {
                         <div className="lg:col-span-6 flex flex-col items-start">
                             <div className="flex items-center gap-4 mb-6">
                                 <span className="h-[2px] w-12 bg-[#ccff00]"></span>
-                                <span className="text-zinc-500 tracking-[0.2em] text-[20px] font-jetbrains-mono font-bold uppercase">
+                                <span className="text-black tracking-[0.2em] text-[20px] font-jetbrains-mono font-bold uppercase">
                                     OUR FOUNDER
                                 </span>
                             </div>
@@ -178,8 +178,8 @@ export default function AboutMissionFounder() {
                                 <QuoteIcon className="w-16 sm:w-24 h-16 sm:h-24 fill-current rotate-180"/>
                             </div>
 
-                            <p className="font-serif text-[15px] sm:text-[16px] leading-[1.8] text-zinc-800 text-justify relative z-10 pt-8 sm:pt-12 pb-8 sm:pb-12">
-                                At <span className="font-black italic font-sans text-[17px]">Webworks Studio</span>, our
+                            <p className="font-tenor-sans text-[15px] sm:text-[20px] leading-[1.2] text-zinc-800 text-justify relative z-10 pt-8 sm:pt-12 pb-8 sm:pb-12">
+                                At <span className="text-black italic font-test-national tracking-wide text-[25px]">Webworks Studio</span>, our
                                 mission goes far beyond building premium digital products—we are here to forge the next
                                 generation of self-dependent creators, thinkers, and innovators. The youth of today
                                 possess immense potential, but potential without a structured ecosystem is just noise.
@@ -198,7 +198,7 @@ export default function AboutMissionFounder() {
 
                         {/* Right: Founder Portrait */}
                         <div
-                            className="w-full h-full min-h-[400px] lg:min-h-[500px] bg-zinc-200 overflow-hidden shadow-lg border border-zinc-100 p-2 pb-12 sm:pb-16 bg-white relative">
+                            className="w-full h-full min-h-[400px] md:min-h-[700px] lg:min-h-[500px] bg-zinc-200 overflow-hidden shadow-lg border border-zinc-100 p-2 pb-12 sm:pb-16 bg-white relative">
                             {/* Polaroid-style wrapping */}
                             <div className="w-full h-full bg-zinc-100 overflow-hidden relative">
                                 <img

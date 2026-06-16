@@ -53,7 +53,7 @@ export default function AboutHero() {
 
                 {/* Massive Headline */}
                 <div className="relative w-full mb-12 sm:mb-16">
-                    <h1 className="font-test-national font-black uppercase leading-[0.9] tracking-wide text-white text-[3.8rem] min-[400px]:text-[4.5rem] sm:text-[6.5rem] md:text-[7.5rem] lg:text-[9.5rem] ">
+                    <h1 className="font-test-national font-black uppercase leading-[0.9] tracking-wide text-white text-[5rem] min-[400px]:text-[5.7rem] sm:text-[6.5rem] md:text-[9.5rem] lg:text-[9.5rem] ">
                         WE ARE <span className="text-[#ccff00]">MORE</span><br/>
                         THAN AN
                         <span className="inline-block bg-[#ccff00] text-black px-4 sm:px-6 lg:px-8 pt-2 sm:pt-3 lg:pt-4 pb-1 ml-3 sm:ml-4 -rotate-[3deg] scale-y-[0.9] shadow-lg align-middle sm:align-baseline">

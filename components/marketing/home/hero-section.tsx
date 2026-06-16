@@ -46,7 +46,7 @@ export default function HeroSection() {
 
                 {/* Massive Headline Box (Scaled for mobile) */}
                 <div className="relative w-full mb-8 sm:mb-10">
-                    <h1 className="font-test-national font-black uppercase leading-[0.85] tracking-wide text-white text-[5rem] min-[400px]:text-[5.7rem] sm:text-[6rem] md:text-[9.5rem] lg:text-[9.5rem]">
+                    <h1 className="font-test-national font-black uppercase leading-[0.85] tracking-wide text-white text-[5rem] min-[400px]:text-[5.7rem] sm:text-[6.5rem] md:text-[9.5rem] lg:text-[9.5rem]">
                         WE <span className="text-[#ccff00]">DEVELOP</span> &<br/>
                         CRAFT YOUR <span className="text-[#ccff00]">BUSINESS.</span>
                     </h1>
