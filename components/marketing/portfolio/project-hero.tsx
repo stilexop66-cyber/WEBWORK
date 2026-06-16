@@ -10,7 +10,7 @@ export default async function ProjectHero({ slug }: { slug: string }) {
 
             {/* Background Layer */}
             <div className="absolute inset-0 z-0 pointer-events-none select-none">
-                <div className="absolute inset-0 bg-contain bg-no-repeat bg-center opacity-100 blur-none"
+                <div className="absolute inset-0 bg-fill bg-no-repeat bg-center opacity-100 blur-none"
                     style={{ backgroundImage: project?.images?.cover ? `url(${project.images.cover})` : "none", backgroundColor: "#050505" }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/50"></div>
