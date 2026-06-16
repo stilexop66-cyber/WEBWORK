@@ -32,7 +32,7 @@ export default function ProjectsSection() {
                     {/* Header Right */}
                     <div className="lg:col-span-5 flex flex-col justify-end">
                         <p className="font-tenor-sans text-[15px] sm:text-[20px] leading-[1.6] text-zinc-600 text-justify">
-                            We step into your business ecosystem, diagnose the friction points, and engineer seamless digital architecture. From strategic restructuring to flawless frontend code, we fix the systems that hold you back so you can scale without friction. <span className="text-zinc-400">We step into your business ecosystem, diagnose the friction points, and engineer seamless digital architecture.</span>
+                            We audit your digital infrastructure, isolate the bottlenecks, and engineer seamless web architecture. From deep UI/UX restructuring to flawless frontend code, <span className="text-zinc-400">we eliminate the technical friction holding you back so your business can scale cleanly.</span>
                         </p>
                     </div>
                 </div>
@@ -97,7 +97,7 @@ export default function ProjectsSection() {
                         {/* Right Column Intro Text & View All Link */}
                         <div className="flex flex-col mb-4 md:-mb-8 lg:-mb-12">
                             <p className="font-tenor-sans text-[18px] leading-[1.6] text-zinc-600 text-justify mb-8">
-                                We step into your business ecosystem, diagnose the friction points, and engineer seamless digital architecture. From strategic restructuring to flawless frontend code, we fix the systems that hold you back so you can scale without friction. We step into your business ecosystem, diagnose the friction points, and engineer seamless digital architecture.
+                                We do not just patch problems; we overhaul digital ecosystems. Our team diagnoses structural friction and engineers flawless, high-velocity digital architecture.<span className="text-zinc-400"> Through strategic restructuring and elite frontend engineering, we eliminate the systemic limitations of your technology, unlocking unprecedented operational scale.</span>
                             </p>
                             <Link href="/portfolio" className="group flex items-center gap-2 border-b border-black pb-1 hover:text-zinc-500 transition-colors self-start">
                                 <span className="text-xs font-bold tracking-wide uppercase">View All</span>

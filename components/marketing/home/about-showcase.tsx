@@ -32,7 +32,7 @@ export default function AboutShowcase() {
                     {/* Header Right */}
                     <div className="lg:col-span-5 flex flex-col justify-start">
                         <p className="font-tenor-sans text-[15px] sm:text-[20px] leading-[1.6] text-zinc-600 text-justify mb-8">
-                            We step into your business ecosystem, diagnose the friction points, and engineer seamless digital architecture. From strategic restructuring to flawless frontend code, we fix the systems that hold you back so you can scale without friction. <span className="text-zinc-400">We step into your business ecosystem, diagnose the friction points, and engineer seamless digital architecture.</span>
+                            Every great digital product eventually hits an invisible ceiling—clogged by legacy code, disjointed user journeys, and systemic friction. We don't just patch these fractures; we step into your <span className="text-zinc-400">architecture, decode the chaos, and engineer elegant, high-velocity digital ecosystems. We rebuild the foundation so your brand can move at the speed of your ambition.</span>
                         </p>
 
                         <Link href="/portfolio" className="group flex items-center gap-2 border-b border-black pb-1 hover:text-zinc-500 transition-colors self-start">
@@ -61,7 +61,7 @@ export default function AboutShowcase() {
 
                     {/* Left Portrait Image */}
                     <div className="lg:col-span-5">
-                        <div className="w-full aspect-[4/5] sm:aspect-square lg:aspect-[4/5] bg-zinc-100 rounded-tl-none rounded-bl-[100px] rounded-br-none rounded-tr-[100px] sm:rounded-tr-[140px] overflow-hidden shadow-xl">
+                        <div className="w-full aspect-[4/5] sm:aspect-square lg:aspect-[4/5] bg-zinc-100 rounded-tl-none rounded-bl-[140px] rounded-br-none rounded-tr-[100px] sm:rounded-tr-[150px] overflow-hidden shadow-xl">
                             {/* Replace with your actual portrait image */}
                             <img
                                 src="home-IMG/proximity/founder-portrait.png"
@@ -89,7 +89,8 @@ export default function AboutShowcase() {
                         </h2>
 
                         <p className="font-tenor-sans text-[15px] sm:text-[20px] leading-[1.6] text-zinc-700 text-justify mb-10 max-w-2xl">
-                            WebWorks Studio is a dynamic website building agency specializing in creating innovative, user-friendly, and responsive websites tailored to meet the unique needs of businesses and individuals. We don't just build screens for your company, we build trust.
+                            WebWorks Studio is a dynamic website building agency specializing in creating innovative, user-friendly, and responsive websites tailored to meet the unique needs of businesses and individuals. We don’t just built screens for
+                            your company, we built trust.
                         </p>
 
                         <Link
@@ -117,9 +118,9 @@ export default function AboutShowcase() {
                                 <CheckIcon />
                                 <span className="font-tenor-sans font-bold text-xs sm:text-sm mt-[2px] tracking-wide">Skilled Team</span>
                             </div>
-                            <div className="flex items-start gap-3">
+                            <div className="flex items-start gap-3 md:transform md:-translate-x-1/2">
                                 <CheckIcon />
-                                <span className="font-tenor-sans font-bold text-xs sm:text-sm mt-[2px] tracking-wide">Complete Support From Designing To Deployment</span>
+                                <span className="font-tenor-sans font-bold text-xs sm:text-sm mt-[2px] tracking-wide  sm:text-nowrap">Complete Support From Designing To Deployment</span>
                             </div>
                             <div className="flex items-start gap-3 sm:col-span-2">
                                 <CheckIcon />

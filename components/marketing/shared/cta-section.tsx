@@ -33,8 +33,8 @@ export default function CtaSection() {
                 {/* Right Side: Paragraph & Links */}
                 <div className="xl:col-span-6 flex flex-col justify-end xl:pl-12">
                     <p className="font-tenor-sans text-[15px] sm:text-[20px] leading-[1.6] mb-10 text-justify">
-                        <span className="text-black font-medium">We step into your business ecosystem, diagnose the friction points, and engineer seamless digital architecture. From strategic restructuring to flawless frontend code, we fix the systems that hold you back so you can scale without friction. </span>
-                        <span className="text-zinc-400">We step into your business ecosystem, diagnose the friction points, and engineer seamless digital architecture.</span>
+                        <span className="text-black font-medium">We are the tactical intervention for scaling digital products. When messy interfaces and sluggish code slow your growth, we step in to diagnose, restructure, and optimize. </span>
+                        <span className="text-zinc-400">From deep-tier system overhauls to pixel-perfect, lightning-fast frontend deployment, we build the flawless machinery your business deserves.</span>
                     </p>
 
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between w-full gap-8 sm:gap-0">

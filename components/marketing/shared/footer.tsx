@@ -142,10 +142,10 @@ export default function Footer() {
 
             {/* MOBILE ONLY: Horizontal Social Bar (< lg) */}
             <div className="flex lg:hidden justify-center items-center gap-6 mt-16 mb-8 relative z-20">
-                <SocialIcon icon={<DribbbleIcon />} />
+                <SocialIcon icon={<LinkedInIcon />} />
                 <SocialIcon icon={<InstagramIcon />} />
-                <SocialIcon icon={<BehanceIcon />} />
-                <SocialIcon icon={<DocIcon />} />
+                <SocialIcon icon={<YouTubeIcon />} />
+                <SocialIcon icon={<TelegramIcon />} />
             </div>
 
             {/* DESKTOP ONLY: Side Rails (lg+) - EXACTLY AS PROVIDED */}
@@ -158,10 +158,10 @@ export default function Footer() {
                         </div>
                     </div>
                     <div className="flex flex-col items-center gap-3">
-                        <SocialIcon icon={<DribbbleIcon />} />
+                        <SocialIcon icon={<LinkedInIcon />} />
                         <SocialIcon icon={<InstagramIcon />} />
-                        <SocialIcon icon={<BehanceIcon />} />
-                        <SocialIcon icon={<DocIcon />} />
+                        <SocialIcon icon={<YouTubeIcon />} />
+                        <SocialIcon icon={<TelegramIcon />} />
                     </div>
                 </div>
 
@@ -173,10 +173,10 @@ export default function Footer() {
                         </div>
                     </div>
                     <div className="flex flex-col items-center gap-3">
-                        <SocialIcon icon={<DribbbleIcon />} />
+                        <SocialIcon icon={<LinkedInIcon />} />
                         <SocialIcon icon={<InstagramIcon />} />
-                        <SocialIcon icon={<BehanceIcon />} />
-                        <SocialIcon icon={<DocIcon />} />
+                        <SocialIcon icon={<YouTubeIcon />} />
+                        <SocialIcon icon={<TelegramIcon />} />
                     </div>
                 </div>
             </div>
@@ -187,10 +187,11 @@ export default function Footer() {
             <div className="relative z-30 w-full max-w-[1400px] mx-auto px-6 md:px-12 pb-6 mt-4">
                 <div className="flex flex-col sm:flex-row justify-between items-center pt-5 border-t border-zinc-800 gap-4 sm:gap-0">
                     <p className="font-serif text-zinc-500 text-[12px] sm:text-[13px] tracking-wide text-center sm:text-left">
-                        @2025 webworksstudio. All rights reserved.
+                        @2025 WebWorks Studio. All rights reserved.
                     </p>
                     <p className="font-sans font-black text-[12px] md:text-[14px] tracking-[0.12em] uppercase flex items-center gap-1.5 text-white">
-                        DESIGNED BY SOHOM DAS
+                       DESIGNED & DEVELOPED BY
+                        <span className="text-[#ccff00] ml-1 "><a href="http://webworksstudio.in" className="hover:underline">WEBWORKS STUDIO</a></span>
                         <span className="text-red-500 ml-1 text-base leading-none">❤️</span>
                     </p>
                 </div>
@@ -258,42 +259,19 @@ function CursorArrowIcon() {
 
 /* --- Social Media Icons --- */
 
-function DribbbleIcon() {
-    return (
-        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M2 12h20"/>
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-        </svg>
-    );
+// Precise SVGs matching the exact icons
+function LinkedInIcon() {
+    return <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>;
+}
+
+function YouTubeIcon() {
+    return <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M21.582 6.186c-.23-.86-.908-1.538-1.768-1.768-1.56-.418-7.814-.418-7.814-.418s-6.254 0-7.814.418c-.86.23-1.538.908-1.768 1.768-.418 1.56-.418 5.814-.418 5.814s0 4.254.418 5.814c.23.86.908 1.538 1.768 1.768 1.56.418 7.814.418 7.814.418s6.254 0 7.814-.418c.86-.23 1.538-.908 1.768-1.768.418-1.56.418-5.814.418-5.814s0-4.254-.418-5.814zm-11.582 8.814v-6l5.714 3-5.714 3z"/></svg>;
 }
 
 function InstagramIcon() {
-    return (
-        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-        </svg>
-    );
+    return <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>;
 }
 
-function BehanceIcon() {
-    return (
-        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 2L22 20H2L12 2Z" />
-        </svg>
-    );
-}
-
-function DocIcon() {
-    return (
-        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <polyline points="14 2 14 8 20 8" />
-            <line x1="16" y1="13" x2="8" y2="13" />
-            <line x1="16" y1="17" x2="8" y2="17" />
-            <polyline points="10 9 9 9 8 9" />
-        </svg>
-    );
+function TelegramIcon() {
+    return <svg className="w-4 h-4 pl-[2px] pt-[2px]" viewBox="0 0 24 24" fill="currentColor"><path d="M18.384 22.779c.322.228.731.285 1.107.12.374-.165.615-.523.636-.926l1.875-18.375c.032-.341-.125-.675-.417-.887-.291-.21-.676-.238-.992-.075l-20 10.375c-.347.18-.57.532-.591.921-.022.389.167.763.504 1.002l5.772 4.095 3.324-9.972-7.564 6.702 3.639 2.58 1.542-4.995 5.568 5.43c.277.27.674.379 1.042.274l4.555 3.729zm-7.616-9.141l-1.923 6.223-1.636-5.26 9.39-8.318-5.831 7.355z"/></svg>;
 }
