@@ -62,7 +62,7 @@ export default function CtaSection() {
                 PART 2: FADED HEADER
             ======================================================== */}
             <div className="w-full text-center mb-8 px-4">
-                <h2 className="font-test-national font-black text-[45px] sm:text-[5rem] lg:text-[9rem] leading-[0.8] uppercase tracking-wide scale-y-[1.2] bg-linear-to-b from-[#000000]  to-transparent bg-clip-text text-transparent">
+                <h2 className="font-test-national font-black text-[4.1rem] sm:text-[5rem] lg:text-[9rem] leading-[0.8] uppercase tracking-wide scale-y-[1.2] bg-linear-to-b from-[#000000]  to-transparent bg-clip-text text-transparent">
                     HAVE A PROJECT ? LET’S TALK
                 </h2>
             </div>
@@ -146,7 +146,7 @@ export default function CtaSection() {
 
                     {/* Row 3 */}
                     <div className="w-full relative flex justify-center mt-1 md:mt-3 lg:mt-2 z-0">
-                        <h3 className="font-test-national font-black text-[3.1rem] md:text-[6.2rem] lg:text-[9.5rem] uppercase scale-y-[1.2] bg-gradient-to-b from-[#000000] to-transparent bg-clip-text text-transparent z-10 text-center tracking-wide pt-3 md:pt-5 lg:pt-8 relative">
+                        <h3 className="font-test-national font-black text-[3.1rem] md:text-[6.2rem] lg:text-[9.5rem] uppercase scale-y-[1.2] bg-gradient-to-b from-[#000000] to-transparent bg-clip-text text-transparent z-10 text-center tracking-wide pt-3 md:pt-5 lg:pt-8 relative text-nowrap">
                             THAT IMPROVES BUSINESS
                         </h3>
 
