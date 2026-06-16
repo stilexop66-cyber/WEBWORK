@@ -184,15 +184,15 @@ export default function Footer() {
             {/* ============================================================
                 SECTION 4: BOTTOM COPYRIGHT BAR
             ============================================================ */}
-            <div className="relative z-30 w-full max-w-[1400px] mx-auto px-6 md:px-12 pb-6 mt-4">
+            <div className="relative z-30 w-full max-w-[1400px] mx-auto px-6 md:px-5 pb-6 mt-4">
                 <div className="flex flex-col sm:flex-row justify-between items-center pt-5 border-t border-zinc-800 gap-4 sm:gap-0">
                     <p className="font-serif text-zinc-500 text-[12px] sm:text-[13px] tracking-wide text-center sm:text-left">
                         @2025 WebWorks Studio. All rights reserved.
                     </p>
                     <p className="font-sans font-black text-[12px] md:text-[14px] tracking-[0.12em] uppercase flex items-center gap-1.5 text-white">
                        DESIGNED & DEVELOPED BY
-                        <span className="text-[#ccff00] ml-1 "><a href="http://webworksstudio.in" className="hover:underline">WEBWORKS STUDIO</a></span>
-                        <span className="text-red-500 ml-1 text-base leading-none">❤️</span>
+                        <span className="text-[#ccff00] ml-0 "><a href="http://webworksstudio.in" className="hover:underline">WEBWORKS STUDIO</a></span>
+
                     </p>
                 </div>
             </div>
