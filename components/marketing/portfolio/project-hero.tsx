@@ -36,7 +36,7 @@ export default async function ProjectHero({ slug }: { slug: string }) {
                 {/*</div>*/}
 
                 {/* Project Info Overlay */}
-                <div className="relative z-10 w-full px-5 sm:px-5 lg:px-5 pb-8 sm:pb-12 lg:pb-5">
+                <div className="relative z-10 w-full px-5 sm:px-5 lg:px-3 pb-8 sm:pb-12 lg:pb-5">
                     {project ? (
                         <div className="space-y-3">
                             <div className="flex flex-wrap gap-2 mb-4">
@@ -51,7 +51,7 @@ export default async function ProjectHero({ slug }: { slug: string }) {
                                         </span>
                                 )}
                             </div>
-                            <p className="font-test-national italic text-white text-[1rem] sm:text-[2rem] lg:text-[3rem] leading-[1.4] text-justify tracking-normal drop-shadow-2xl line-clamp-4">
+                            <p className="font-test-national italic text-white text-[1rem] sm:text-[2rem] lg:text-[2.5rem] leading-[1.4] text-justify tracking-normal drop-shadow-2xl line-clamp-4">
                                 {project.tagline || project.description?.replace(/<[^>]+>/g, "").slice(0, 300)}
                             </p>
                         </div>
