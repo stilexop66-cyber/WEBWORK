@@ -189,10 +189,9 @@ export default function Footer() {
                     <p className="font-serif text-zinc-500 text-[12px] sm:text-[13px] tracking-wide text-center sm:text-left">
                         @2025 WebWorks Studio. All rights reserved.
                     </p>
-                    <p className="font-sans font-black text-[12px] md:text-[14px] tracking-[0.12em] uppercase flex items-center gap-1.5 text-white">
+                    <p className="font-sans font-black text-[10px] sm:text-[12px] md:text-[14px] tracking-[0.12em] uppercase flex items-center gap-1.5 text-white whitespace-nowrap">
                        DESIGNED & DEVELOPED BY
                         <span className="text-[#ccff00] ml-0 "><a href="http://webworksstudio.in" className="hover:underline">WEBWORKS STUDIO</a></span>
-
                     </p>
                 </div>
             </div>
