@@ -35,6 +35,15 @@ function isUploadRateLimited(ip: string): boolean {
   return false;
 }
 
+// ─── Prune expired entries every 30 min ────────────────────────────────────
+// Prevents unbounded Map growth in long-running server processes (memory leak fix).
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, entry] of uploadRateLimitMap) {
+    if (now > entry.resetAt) uploadRateLimitMap.delete(key);
+  }
+}, 30 * 60 * 1000);
+
 export async function POST(req: NextRequest) {
   try {
     // ── Rate Limiting ──
@@ -63,6 +72,12 @@ export async function POST(req: NextRequest) {
     }
 
     // ── Validate file size ──
+    if (file.size === 0) {
+      return NextResponse.json(
+        { error: "Uploaded file is empty (0 bytes). Please select a valid file." },
+        { status: 400 }
+      );
+    }
     if (file.size > MAX_FILE_SIZE) {
       return NextResponse.json(
         { error: `File is too large. Maximum allowed size is ${isAdmin ? "5" : "2"} MB. Your file: ${(file.size / 1024 / 1024).toFixed(2)} MB` },

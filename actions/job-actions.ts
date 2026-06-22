@@ -4,7 +4,15 @@ import { getServerSession } from "next-auth/next";
 import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import { connectToDatabase } from "../lib/db";
 import Job from "../models/Job";
+import Candidate from "../models/Candidate";
 import { authOptions } from "../lib/auth";
+import mongoose from "mongoose";
+
+// ─── ObjectId Validation Helper ─────────────────────────────────────────────────
+// Prevents CastError internals from leaking when garbage IDs are passed.
+function isValidObjectId(id: string): boolean {
+  return mongoose.Types.ObjectId.isValid(id);
+}
 
 // ─── Auth Guard ─────────────────────────────────────────────────────────────
 async function checkAuth() {
@@ -141,6 +149,9 @@ export async function getJobBySlug(slug: string) {
  */
 export async function getJobById(id: string) {
   try {
+    if (!isValidObjectId(id)) {
+      return { success: false, error: "Job posting not found." };
+    }
     await connectToDatabase();
     const job = await Job.findById(id).lean();
 
@@ -295,10 +306,17 @@ export async function toggleJobFeatured(id: string, featured: boolean) {
 
 /**
  * Permanently delete a job posting.
+ * Candidates who applied are PRESERVED as historical records.
+ * Their jobSnapshot already holds all display data (title, type, location).
+ * Active candidates (Pending/Reviewing/Shortlisted) are marked Withdrawn
+ * so the admin pipeline count stays accurate and no ghost "Pending" entries appear.
  */
 export async function deleteJob(id: string) {
   try {
     await checkAuth();
+    if (!isValidObjectId(id)) {
+      return { success: false, error: "Job posting not found." };
+    }
     await connectToDatabase();
 
     const deleted = await Job.findByIdAndDelete(id);
@@ -306,8 +324,23 @@ export async function deleteJob(id: string) {
       return { success: false, error: "Job posting not found." };
     }
 
+    // ── Preserve history, close open pipeline slots ──
+    // Candidates are kept permanently so admin can always see who applied
+    // and how many. Their jobSnapshot field holds all display info even
+    // after the Job document is gone.
+    // We only move ACTIVE statuses to "Withdrawn" so they don't appear
+    // as falsely "Pending" in the dashboard count.
+    await Candidate.updateMany(
+      {
+        jobId: id,
+        status: { $in: ["Pending", "Reviewing", "Shortlisted", "Interviewed"] },
+      },
+      { $set: { status: "Withdrawn" } }
+    );
+
     revalidatePath("/career");
     revalidatePath("/admin/jobs");
+    revalidatePath("/admin/candidates");
     revalidateTag("jobs", "max");
 
     return { success: true, message: "Job posting deleted successfully." };

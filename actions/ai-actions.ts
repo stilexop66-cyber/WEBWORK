@@ -98,6 +98,28 @@ export async function generateProjectDetails(info: ProjectGenInput) {
 
     let siteContext = "";
     if (info.liveUrl) {
+        // ── SSRF Guard ──
+        // Validate the URL points to a public internet host before the server
+        // fetches it. Without this, an admin could enter http://localhost/admin
+        // and the server would proxy-fetch internal services on their behalf.
+        let safeToCrawl = false;
+        try {
+            const parsed = new URL(info.liveUrl);
+            const isHttp = parsed.protocol === "http:" || parsed.protocol === "https:";
+            const host = parsed.hostname.toLowerCase();
+            const isPrivate =
+                host === "localhost" ||
+                /^127\./.test(host) ||
+                /^10\./.test(host) ||
+                /^192\.168\./.test(host) ||
+                /^172\.(1[6-9]|2[0-9]|3[01])\./.test(host) ||
+                host === "0.0.0.0";
+            safeToCrawl = isHttp && !isPrivate;
+        } catch {
+            // Invalid URL — skip crawl silently
+        }
+
+        if (safeToCrawl) {
         try {
             // Attempt to fetch and scrape the live site for deeper context
             const controller = new AbortController();
@@ -119,7 +141,9 @@ export async function generateProjectDetails(info: ProjectGenInput) {
         } catch (e) {
             console.warn("Failed to scrape liveUrl for AI context:", e);
         }
+        }
     }
+
 
     const prompt = `
         You are an expert technical copywriter and SEO specialist for a premium digital agency called 'Webworks Studio'.

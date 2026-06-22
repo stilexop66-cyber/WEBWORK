@@ -90,6 +90,15 @@ function consumeAppRateLimit(ip: string, email: string): void {
   }
 }
 
+// ─── Prune expired rate-limit entries every 30 min ───────────────────────────
+// Prevents unbounded Map growth in long-running server processes (memory leak fix).
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, entry] of appRateLimitMap) {
+    if (now > entry.resetAt) appRateLimitMap.delete(key);
+  }
+}, 30 * 60 * 1000);
+
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 

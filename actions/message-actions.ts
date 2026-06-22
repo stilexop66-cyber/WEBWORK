@@ -40,6 +40,27 @@ function isRateLimited(ip: string): boolean {
     return false;
 }
 
+// ─── Prune expired rate-limit entries every 30 min ───────────────────────────
+// Prevents unbounded Map growth in long-running server processes (memory leak fix).
+setInterval(() => {
+    const now = Date.now();
+    for (const [key, entry] of rateLimitMap) {
+        if (now > entry.resetAt) rateLimitMap.delete(key);
+    }
+}, 30 * 60 * 1000);
+
+// ─── HTML Escape Utility ─────────────────────────────────────────────────
+// Prevents XSS when embedding user-supplied text into email HTML templates.
+function escHtml(str: string | undefined): string {
+    if (!str) return "";
+    return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
 // ─── Public: Submit Contact Form ─────────────────────────────────────────────
 export async function submitContactForm(payload: {
     firstName: string;
@@ -112,26 +133,29 @@ Service Interested In: ${payload.service || 'N/A'}
 Message:
 ${payload.message}
             `,
+            // All user values are HTML-escaped before insertion to prevent XSS
+            // in the admin's email client.
             html: `
                 <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #ddd; padding: 20px;">
                     <h2 style="color: #000; border-bottom: 2px solid #ccff00; padding-bottom: 10px;">New Contact Form Submission</h2>
-                    <p><strong>Name:</strong> ${payload.firstName} ${payload.lastName}</p>
-                    <p><strong>Email:</strong> <a href="mailto:${payload.email}">${payload.email}</a></p>
-                    <p><strong>Phone:</strong> ${payload.phone || 'N/A'}</p>
-                    <p><strong>Service Interested In:</strong> ${payload.service || 'N/A'}</p>
+                    <p><strong>Name:</strong> ${escHtml(payload.firstName)} ${escHtml(payload.lastName)}</p>
+                    <p><strong>Email:</strong> <a href="mailto:${escHtml(payload.email)}">${escHtml(payload.email)}</a></p>
+                    <p><strong>Phone:</strong> ${escHtml(payload.phone) || 'N/A'}</p>
+                    <p><strong>Service Interested In:</strong> ${escHtml(payload.service) || 'N/A'}</p>
                     
                     <h3 style="margin-top: 20px;">Message:</h3>
-                    <div style="background: #f9f9f9; padding: 15px; border-left: 4px solid #000;">
-                        ${payload.message.replace(/\n/g, '<br/>')}
-                    </div>
+                    <div style="background: #f9f9f9; padding: 15px; border-left: 4px solid #000; white-space: pre-wrap;">${escHtml(payload.message)}</div>
                 </div>
             `,
         };
 
-        // Wrap email in try/catch so DB save always succeeds even if SMTP fails
+        // Fire-and-forget — DB save already succeeded; email failure is non-fatal.
+        // Wrap in try/catch to silently log if SMTP is misconfigured.
         try {
             if (process.env.SMTP_USER && process.env.SMTP_PASS) {
-                await transporter.sendMail(mailOptions);
+                transporter.sendMail(mailOptions).catch((emailError: any) => {
+                    console.error("Failed to send SMTP email (non-blocking):", emailError);
+                });
             } else {
                 console.warn("SMTP Credentials missing in .env. Email skipped, but saved to DB.");
             }
