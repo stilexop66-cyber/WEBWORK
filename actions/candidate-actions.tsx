@@ -196,6 +196,10 @@ export async function submitApplication(data: ApplicationPayload) {
     }
 
     // ── Step 5: Store snapshot + save ──
+    // NOTE: Even if two concurrent requests both pass the findOne check above
+    // (TOCTOU race), only ONE will succeed at Candidate.create().
+    // The unique index on { email, jobId } in MongoDB will cause the second
+    // request to throw an E11000 duplicate key error, which is caught below.
     const jobSnapshot = {
       title: job.title,
       slug:  job.slug,
@@ -203,26 +207,38 @@ export async function submitApplication(data: ApplicationPayload) {
       location: job.location,
     };
 
-    const newCandidate = await Candidate.create({
-      jobId: data.jobId,
-      jobSnapshot,
-      name:              data.name.trim(),
-      email:             data.email.toLowerCase().trim(),
-      phone:             data.phone,
-      photoUrl:          data.photoUrl,
-      resumeUrl:         data.resumeUrl,
-      portfolioUrl:      data.portfolioUrl,
-      linkedinUrl:       data.linkedinUrl,
-      githubUrl:         data.githubUrl,
-      coverLetter:       data.coverLetter,
-      expectedSalary:    data.expectedSalary,
-      noticePeriod:      data.noticePeriod,
-      yearsOfExperience: data.yearsOfExperience,
-      answers:           data.answers || [],
-      source:            data.source || "Direct",
-      ipAddress:         ip,
-      status:            "Pending",
-    });
+    let newCandidate;
+    try {
+      newCandidate = await Candidate.create({
+        jobId: data.jobId,
+        jobSnapshot,
+        name:              data.name.trim(),
+        email:             data.email.toLowerCase().trim(),
+        phone:             data.phone,
+        photoUrl:          data.photoUrl,
+        resumeUrl:         data.resumeUrl,
+        portfolioUrl:      data.portfolioUrl,
+        linkedinUrl:       data.linkedinUrl,
+        githubUrl:         data.githubUrl,
+        coverLetter:       data.coverLetter,
+        expectedSalary:    data.expectedSalary,
+        noticePeriod:      data.noticePeriod,
+        yearsOfExperience: data.yearsOfExperience,
+        answers:           data.answers || [],
+        source:            data.source || "Direct",
+        ipAddress:         ip,
+        status:            "Pending",
+      });
+    } catch (createError: any) {
+      // E11000 = MongoDB duplicate key — two simultaneous submits for same email+job
+      if (createError.code === 11000) {
+        return {
+          success: false,
+          error: "Your application is already being processed. Please wait a moment.",
+        };
+      }
+      throw createError; // Re-throw any other DB errors
+    }
 
     // ── Step 6: Consume rate limit slot ONLY after successful save ──
     consumeAppRateLimit(ip, data.email);
@@ -248,11 +264,15 @@ export async function submitApplication(data: ApplicationPayload) {
         />
       );
 
-      await transporter.sendMail({
+      // Fire-and-forget — do NOT await so 30 simultaneous applicants
+      // don't each hold an open SMTP connection blocking their response.
+      transporter.sendMail({
         from: `"Webworks Studio" <${process.env.SMTP_USER}>`,
         to: data.email.toLowerCase().trim(),
         subject: `Application Received: ${job.title} at Webworks Studio`,
         html: emailHtml,
+      }).catch((sendErr: any) => {
+        console.error("sendMail failed (non-blocking):", sendErr);
       });
     } catch (emailError) {
       console.error("Failed to send candidate email:", emailError);
