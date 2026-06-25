@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
+
+
 export default function AboutShowcase() {
     return (
         <section className="w-full bg-white text-black py-20 lg:py-32 overflow-hidden">

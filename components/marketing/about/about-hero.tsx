@@ -2,9 +2,9 @@ import Link from "next/link";
 
 export default function AboutHero() {
     return (
-        <section className="relative w-full min-h-screen flex flex-col justify-center overflow-hidden bg-[#050505] pt-32 pb-20">
+        <section className="relative w-full min-h-screen flex flex-col justify-center overflow-hidden bg-[#050505] pt-32 lg:pt-10 pb-24 lg:pb-16">
 
-            {/* 1. Background Asset Layer */}
+            {/* 1s. Background Asset Layer */}
             <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none">
                 <video
                     autoPlay
@@ -41,7 +41,7 @@ export default function AboutHero() {
             </div>
 
             {/* 4. Main Content Container */}
-            <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 md:px-12 flex flex-col justify-center">
+            <div  className="relative z-10 w-full max-w-[1400px] mx-auto pr-4 sm:pr-6 md:pr-10 lg:pr-10 pt-16 lg:pt-16 flex flex-col justify-center">
 
                 {/* Tagline */}
                 <div className="flex items-center gap-4 mb-6">
@@ -66,11 +66,13 @@ export default function AboutHero() {
                 <div className="relative w-full flex flex-col md:ml-[5%] lg:ml-[25%] max-w-[800px] z-30 mt-8 sm:mt-0">
 
                     {/* The Hand-drawn Curly Arrow (Absolute positioned relative to this block) */}
-                    <div className="absolute -top-16 -left-16 sm:-top-24 sm:-left-24 w-16 sm:w-24 hidden sm:block">
-                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full text-white rotate-[15deg]">
-                            <path d="M15 10 C 5 40, 20 80, 80 80" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
-                            <path d="M60 65 L 82 80 L 60 95" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
-                        </svg>
+                    <div className="absolute -top-16 -left-16 sm:-top-24 sm:-left-24 w-19 sm:w-27 hidden sm:block">
+                        
+    <img
+        src="/hero-images/arrow.svg"
+        alt="Arrow"
+        className="w-full h-full object-contain rotate-[24deg]"
+    />
                     </div>
 
                     <h2 className="font-test-national font-bold text-2xl sm:text-3xl text-white mb-4 sm:mb-6 tracking-wide flex items-center gap-2">

@@ -20,9 +20,8 @@ export default function ServicesHero() {
             </div>
 
             {/* 2. Floating Image - Bottom Left (Desktop Only) */}
-            <div className="absolute bottom-[10%] left-[5%] lg:left-[1%] z-20 hidden lg:block">
-                <div
-                    className="w-[280px] bg-white p-2 shadow-2xl rotate-[-4deg] hover:rotate-0 transition-transform duration-500 border border-zinc-200">
+            <div className="absolute bottom-[7%] left-[5%] lg:left-[3%] z-20 hidden lg:block">
+                <div className="w-[280px] bg-white p-2 shadow-2xl rotate-[-4deg] hover:rotate-0 transition-transform duration-500 border border-zinc-200">
                     <img
                         src="hero-images/about-hero-2.png"
                         alt="Blogs Hero Section Mockup"
@@ -39,7 +38,7 @@ export default function ServicesHero() {
                     <span className="h-[2px] w-10 sm:w-12 bg-[#ccff00]"></span>
                     <span
                         className="text-zinc-300 font-jetbrains-mono tracking-[0.2em] sm:tracking-[0.25em] text-xl sm:text-sm font-bold uppercase">
-                        [1] WE HELP YOUR BRAND STAND OUT
+                        [2] WE HELP YOUR BRAND STAND OUT
                     </span>
                 </div>
 
@@ -55,34 +54,31 @@ export default function ServicesHero() {
                     </h1>
                 </div>
 
-                {/* Offset Paragraph Section */}
                 <div
-                    className="relative w-full flex flex-col items-start text-left max-w-[800px] z-30 mt-8 sm:mt-0 mx-auto">
+    className="relative w-full flex flex-col items-center text-center max-w-[800px] z-30 mt-8 sm:mt-0 mx-auto">
 
-                    {/* The Hand-drawn Curly Arrow */}
-                    <div className="absolute -top-16 -left-16 sm:-top-24 sm:-left-24 w-16 sm:w-24 hidden sm:block">
-                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"
-                             className="w-full h-full text-white rotate-[15deg]">
-                            <path d="M15 10 C 5 40, 20 80, 80 80" stroke="currentColor" strokeWidth="3"
-                                  strokeLinecap="round" strokeLinejoin="round"/>
-                            <path d="M60 65 L 82 80 L 60 95" stroke="currentColor" strokeWidth="3" strokeLinecap="round"
-                                  strokeLinejoin="round"/>
-                        </svg>
-                    </div>
+    {/* The Hand-drawn Curly Arrow */}
+    <div className="absolute -top-16 -left-16 sm:-top-24 sm:-left-24 w-24 sm:w-28 hidden sm:block">
+        <img
+            src="/hero-images/arrow.svg"
+            alt="Arrow"
+            className="w-full h-full object-contain rotate-[24deg]"
+        />
+    </div>
 
-                    <h2 className="font-test-national font-bold text-2xl sm:text-3xl text-white mb-4 sm:mb-6 tracking-wide flex items-center gap-2">
-                        Greeting, From Webworks Studio <span className="text-3xl">👋</span>
-                    </h2>
+    <h2 className="w-full font-test-national font-bold text-2xl sm:text-3xl text-white mb-4 sm:mb-6 tracking-wide flex items-center justify-center text-center gap-2">
+        Greeting, From Webworks Studio <span className="text-3xl">👋</span>
+    </h2>
 
-                    <p className="font-tenor-sans text-zinc-300 text-sm sm:text-[18px] leading-[1.8] text-left">
-                        Great design starts with great understanding. We begin every project by aligning with your
-                        goals, then we craft bold, lasting experiences that leave an impression. I believe great design
-                        starts with truly understanding your goals. That&#39;s why we take the time to align from the
-                        start experiences that stick with your audience. We begin every project by aligning with your
-                        goals, then we craft bold, lasting experiences that leave an impression.
-                    </p>
-                </div>
+    <p className="font-tenor-sans text-zinc-300 text-sm sm:text-[18px] leading-[1.8] text-center">
+        Great design starts with great understanding. We begin every project by aligning with your
+        goals, then we craft bold, lasting experiences that leave an impression. I believe great design
+        starts with truly understanding your goals. That&#39;s why we take the time to align from the
+        start experiences that stick with your audience. We begin every project by aligning with your
+        goals, then we craft bold, lasting experiences that leave an impression.
+    </p>
 
+</div>
             </div>
         </section>
     );

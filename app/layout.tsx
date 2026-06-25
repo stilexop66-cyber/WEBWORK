@@ -3,6 +3,7 @@ import { JetBrains_Mono, Tenor_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import Providers from "../components/shared/Providers";
 import JsonLd from "../components/shared/JsonLd";
+import FloatingSocials from "../components/marketing/floating-socials";
 import {
   SITE_URL,
   SITE_NAME,
@@ -172,8 +173,12 @@ export default function RootLayout({
         <JsonLd data={getLocalBusinessSchema()} />
       </head>
       <body className={`min-h-full flex flex-col bg-white text-zinc-900`} suppressHydrationWarning>
-        <Providers>{children}</Providers>
-      </body>
+
+  <FloatingSocials />
+
+  <Providers>{children}</Providers>
+
+</body>
     </html>
   );
 }
