@@ -32,7 +32,7 @@ export async function generateMetadata(
   try {
     await dbConnect();
     const job = await Job.findOne({ slug, active: true })
-      .select("title overview seo type experienceLevel location department skills")
+      .select("title overview description seo type experienceLevel location department skills")
       .lean();
 
     if (!job) {
@@ -150,13 +150,14 @@ export default async function JobPostingPage({ params }: JobPostingPageProps) {
     try {
         await dbConnect();
         const job = await Job.findOne({ slug, active: true })
-            .select("title overview slug location type createdAt deadline salary")
+            .select("title overview description slug location type createdAt deadline salary skills experienceLevel department")
             .lean();
 
         if (job) {
             jobJsonLd = getJobPostingSchema({
                 title: job.title,
-                description: job.overview || "",
+                description: (job as any).description || job.overview || "",
+                overview: job.overview || "",
                 slug: job.slug,
                 location: job.location || "Remote",
                 type: job.type || "Full-time",
@@ -170,6 +171,9 @@ export default async function JobPostingPage({ params }: JobPostingPageProps) {
                 salaryMax: job.salary?.disclosed ? job.salary?.max : undefined,
                 salaryCurrency: job.salary?.currency,
                 salaryPeriod: job.salary?.period,
+                skills: (job as any).skills || [],
+                experienceLevel: job.experienceLevel,
+                department: (job as any).department,
             });
         }
     } catch {

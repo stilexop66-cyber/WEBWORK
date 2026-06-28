@@ -214,11 +214,8 @@ export function getOrganizationSchema() {
     description: SITE_DESCRIPTION,
     foundingDate: "2024",
     sameAs: [
-      // Add your social profiles here
-      // "https://twitter.com/webworksstudio",
-      // "https://www.linkedin.com/company/webworksstudio",
-      // "https://github.com/webworksstudio",
-      // "https://www.instagram.com/webworksstudio",
+      "https://www.linkedin.com/company/webworks-studio3",
+      "https://www.instagram.com/studiowebworks",
     ],
     address: {
       "@type": "PostalAddress",
@@ -388,7 +385,8 @@ export function getProjectSchema(project: {
 /** JobPosting schema — powers Google Jobs integration */
 export function getJobPostingSchema(job: {
   title: string;
-  description: string;
+  description: string;        // full HTML job description (requirements + responsibilities)
+  overview: string;           // short summary (used as fallback description)
   slug: string;
   location: string;
   type: string;
@@ -398,41 +396,84 @@ export function getJobPostingSchema(job: {
   salaryMax?: number;
   salaryCurrency?: string;
   salaryPeriod?: string;
+  skills?: string[];          // skill tags for keyword matching
+  experienceLevel?: string;   // e.g. "Mid", "Senior"
+  department?: string;        // e.g. "Engineering", "Design"
 }) {
+  const isRemote = job.location.toLowerCase().includes("remote") ||
+    job.location.toLowerCase().includes("hybrid");
+
+  // Strip HTML tags for plain-text description Google prefers
+  const stripHtml = (html: string) =>
+    html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+
+  // Use full description if available, fall back to overview
+  const fullDescription = job.description
+    ? stripHtml(job.description)
+    : stripHtml(job.overview);
+
   const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "JobPosting",
+
+    // ── Core Identity ──
     title: job.title,
-    description: job.description,
+    description: fullDescription,
     url: `${SITE_URL}/career/${job.slug}`,
     datePosted: job.datePosted,
+
+    // ── Unique identifier — required by Google ──
+    identifier: {
+      "@type": "PropertyValue",
+      name: SITE_NAME,
+      value: job.slug,
+    },
+
+    // ── Direct apply badge — shown in Google Jobs ──
+    directApply: true,
+
+    // ── Hiring company with full social profile ──
     hiringOrganization: {
       "@type": "Organization",
       name: SITE_NAME,
-      sameAs: SITE_URL,
+      sameAs: [
+        SITE_URL,
+        "https://www.linkedin.com/company/webworks-studio3",
+        "https://www.instagram.com/studiowebworks",
+      ],
       logo: `${SITE_URL}/icon.svg`,
     },
-    jobLocationType: job.location.toLowerCase().includes("remote")
-      ? "TELECOMMUTE"
-      : undefined,
+
+    // ── Location ──
     jobLocation: {
       "@type": "Place",
       address: {
         "@type": "PostalAddress",
-        addressLocality: job.location.toLowerCase().includes("remote")
-          ? "Kolkata"
-          : job.location,
+        addressLocality: isRemote ? "Kolkata" : job.location,
         addressRegion: "West Bengal",
         addressCountry: "IN",
       },
     },
+
+    // ── Remote / Hybrid badge ──
+    ...(isRemote && {
+      jobLocationType: "TELECOMMUTE",
+      applicantLocationRequirements: {
+        "@type": "Country",
+        name: "India",
+      },
+    }),
+
+    // ── Employment type ──
     employmentType: job.type.toUpperCase().replace("-", "_"),
   };
 
+  // ── Deadline ──
   if (job.deadline) {
     schema.validThrough = job.deadline;
   }
 
+  // ── Salary ──
   if (job.salaryMin || job.salaryMax) {
     schema.baseSalary = {
       "@type": "MonetaryAmount",
@@ -448,6 +489,29 @@ export function getJobPostingSchema(job: {
               ? "MONTH"
               : "HOUR",
       },
+    };
+  }
+
+  // ── Skills → keyword matching ──
+  if (job.skills && job.skills.length > 0) {
+    schema.skills = job.skills.join(", ");
+  }
+
+  // ── Department → occupational category ──
+  if (job.department) {
+    schema.occupationalCategory = job.department;
+  }
+
+  // ── Experience level ──
+  if (job.experienceLevel) {
+    schema.experienceRequirements = {
+      "@type": "OccupationalExperienceRequirements",
+      monthsOfExperience:
+        job.experienceLevel === "Entry" ? 0
+        : job.experienceLevel === "Mid" ? 24
+        : job.experienceLevel === "Senior" ? 60
+        : job.experienceLevel === "Lead" ? 96
+        : 120, // Executive
     };
   }
 

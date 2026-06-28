@@ -4,8 +4,36 @@ import nodemailer from "nodemailer";
 import dbConnect from "@/lib/db";
 import Admin from "@/models/Admin";
 
+// ─── Brute-force Rate Limiter ─────────────────────────────────────────────────
+// Protects the OTP endpoint: max 5 OTP requests per IP per 15 minutes.
+// Prevents exhaustive search over the 1,000,000-space 6-digit OTP.
+const otpRateMap = new Map<string, { count: number; resetAt: number }>();
+const OTP_MAX = 5;
+const OTP_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+
+function isOtpRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const entry = otpRateMap.get(ip);
+  if (!entry || now > entry.resetAt) {
+    otpRateMap.set(ip, { count: 1, resetAt: now + OTP_WINDOW_MS });
+    return false;
+  }
+  if (entry.count >= OTP_MAX) return true;
+  entry.count += 1;
+  return false;
+}
+
 export async function POST(req: NextRequest) {
   try {
+    // ── Rate Limit Check ──
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    if (isOtpRateLimited(ip)) {
+      return NextResponse.json(
+        { error: "Too many OTP requests. Please wait 15 minutes before trying again." },
+        { status: 429 }
+      );
+    }
+
     const { email, password } = await req.json();
 
     if (!email || !password) {
@@ -44,12 +72,8 @@ export async function POST(req: NextRequest) {
     const otp = Math.floor(100000 + Math.random() * 900000).toString(); // 6 digit code
     const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes from now
 
-    // 3. Save OTP to Admin Document
-    admin.otp = await bcrypt.hash(otp, 10);
-    admin.otpExpiry = otpExpiry;
-    await admin.save();
-
-    // 4. Send Email via Gmail SMTP
+    // 3. Send Email FIRST — only save OTP to DB if email delivery succeeds.
+    // This prevents admin lockout: if SMTP fails, no unusable OTP is stored.
     const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
@@ -74,7 +98,13 @@ export async function POST(req: NextRequest) {
       `,
     };
 
+    // Send email first — if this throws, we do NOT save the OTP to DB
     await transporter.sendMail(mailOptions);
+
+    // 4. Email delivered — now persist the OTP to DB
+    admin.otp = await bcrypt.hash(otp, 10);
+    admin.otpExpiry = otpExpiry;
+    await admin.save();
 
     return NextResponse.json({ success: true, message: "OTP sent successfully" });
 

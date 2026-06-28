@@ -145,7 +145,7 @@ const CandidateSchema: Schema<ICandidate> = new Schema(
 
 // ─── Indexes ────────────────────────────────────────────────────────────────
 CandidateSchema.index({ jobId: 1, status: 1 });
-CandidateSchema.index({ email: 1, jobId: 1 });   // Prevent duplicate application per job
+CandidateSchema.index({ email: 1, jobId: 1 }, { unique: true }); // DB-level unique guard against race conditions
 CandidateSchema.index({ status: 1 });
 CandidateSchema.index({ submittedAt: -1 });
 CandidateSchema.index({ createdAt: -1 });
