@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import Proximity from "@/components/Proximity";
 
 
 
@@ -46,13 +47,7 @@ export default function AboutShowcase() {
 
                 {/* Massive Typography Block */}
                 <div className="w-full flex flex-col mb-24 lg:mb-40">
-                    <span className="font-test-national font-black text-4xl sm:text-5xl lg:text-6xl tracking-wider mb-10 md:mb-15 lg:mb-20">
-                        01
-                    </span>
-                    <h2 className="font-test-national font-black text-[18vw] lg:text-[13rem] xl:text-[15rem] leading-[0.9] uppercase tracking-wide scale-y-[1.65] scale-x-[1.5] lg:scale-x-[1.65] origin-left text-black">
-                        PROXIMITY
-                    </h2>
-                    <div className="w-[30%] md:w-[20%] h-[3px] md:h-[4px] bg-black mt-8 md:mt-12"></div>
+                    <Proximity />
                 </div>
 
 

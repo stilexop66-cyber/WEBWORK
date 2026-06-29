@@ -158,3 +158,18 @@
 .animate-marquee {
   animation: custom-marquee 30s linear infinite;
 }
+@keyframes proximity {
+  from {
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-40px);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: translateX(0);
+  }
+}
+
+.animate-proximity {
+  animation: proximity 1.2s cubic-bezier(.77,0,.18,1) forwards;
+}
